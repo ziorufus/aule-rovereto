@@ -176,6 +176,16 @@ const counts = computed(() => {
   return { free, busy: listRooms.value.length - free }
 })
 
+// Legenda: i tipi di evento presenti nella giornata (su tutte le mappe), con il loro colore
+const eventTypes = computed(() => {
+  const out = new Map()
+  for (const e of day.value.events) {
+    const name = e.type || 'Altro'
+    if (!out.has(name)) out.set(name, e.color)
+  }
+  return [...out].map(([name, color]) => ({ name, color })).sort((a, b) => a.name.localeCompare(b.name, 'it'))
+})
+
 function selectMap(id) {
   mapId.value = id
   selectedId.value = null
@@ -265,7 +275,9 @@ function selectMap(id) {
         />
         <div class="map-legend small">
           <span><span class="status-dot is-free"></span> libera</span>
-          <span><span class="status-dot legend-busy"></span> occupata (colore per tipo di evento)</span>
+          <span v-for="t in eventTypes" :key="t.name">
+            <span class="status-dot" :style="{ background: t.color }"></span> {{ t.name }}
+          </span>
         </div>
       </section>
     </main>
