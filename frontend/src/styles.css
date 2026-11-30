@@ -276,7 +276,7 @@ body,
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.25rem;
-  justify-content: flex-end;
+  justify-content: center;
   padding-top: 0.5rem;
   color: var(--bs-fg-2);
 }
