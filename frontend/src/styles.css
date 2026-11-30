@@ -5,6 +5,7 @@
   --map-room-stroke: rgba(33, 37, 41, 0.55);
   --map-highlight: var(--bs-primary-bg);
   --free-stripe: #d5d9de;
+  --free-stripe-soon: #f5c400;
 }
 
 [data-bs-theme='dark'] {
@@ -234,6 +235,10 @@ body,
 
 .status-dot.is-free {
   background: repeating-linear-gradient(45deg, #fff 0 2px, var(--free-stripe) 2px 4px);
+}
+
+.status-dot.is-free.is-soon {
+  background: repeating-linear-gradient(45deg, #fff 0 2px, var(--free-stripe-soon) 2px 4px);
 }
 
 .status-free {

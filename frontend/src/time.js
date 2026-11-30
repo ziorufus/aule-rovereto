@@ -2,6 +2,8 @@
 export const DAY_START = 7 * 60 + 30
 export const DAY_END = 24 * 60 // mezzanotte (mostrata come 24:00)
 export const STEP = 30
+/** Un'aula libera che verrà occupata entro questi minuti è "in scadenza" (righine gialle). */
+export const FREE_SOON_MINUTES = 30
 
 export const toMinutes = (hhmm) => {
   const [h, m] = hhmm.split(':').map(Number)
@@ -52,7 +54,8 @@ export function roomStatus(events, t) {
     free: true,
     event: null,
     next,
-    text: next ? `Libera fino alle ${next.start}` : 'Libera per il resto della giornata',
+    soon: !!next && toMinutes(next.start) - t < FREE_SOON_MINUTES,
+    text: next ? `Libera fino alle ore ${next.start}` : 'Libera per il resto della giornata',
   }
 }
 

@@ -57,7 +57,7 @@ function onBackdrop(e) {
       </div>
       <div class="dialog-body">
         <p class="mb-3">
-          <span class="status-dot me-1" :class="{ 'is-free': room.status.free }" :style="room.status.free ? null : { backgroundColor: room.status.event.color }"></span>
+          <span class="status-dot me-1" :class="{ 'is-free': room.status.free, 'is-soon': room.status.free && room.status.soon }" :style="room.status.free ? null : { backgroundColor: room.status.event.color }"></span>
           <strong>{{ room.status.text }}</strong>
           <span class="fg-secondary"> — {{ formatDateLong(date) }}, ore {{ fmtTime(minutes) }}</span>
         </p>

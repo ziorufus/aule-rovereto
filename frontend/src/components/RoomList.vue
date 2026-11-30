@@ -23,7 +23,7 @@ const emit = defineEmits(['select', 'hover'])
       >
         <span
           class="status-dot"
-          :class="{ 'is-free': r.status.free }"
+          :class="{ 'is-free': r.status.free, 'is-soon': r.status.free && r.status.soon }"
           :style="r.status.free ? null : { backgroundColor: r.status.event.color }"
           aria-hidden="true"
         ></span>

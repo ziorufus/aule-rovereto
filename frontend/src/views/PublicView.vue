@@ -11,6 +11,7 @@ import TimeSlider from '../components/TimeSlider.vue'
 import {
   DAY_END,
   DAY_START,
+  FREE_SOON_MINUTES,
   fmtTime,
   formatDateTime,
   isValidIso,
@@ -168,8 +169,15 @@ const mapLayers = computed(() =>
     id: r.id,
     interactive: r.mapped,
     fill: r.status.free ? null : r.status.event.color,
+    freeSoon: r.status.free && r.status.soon,
     label: r.mapped ? r.label : null,
-    sublabel: r.status.free ? 'libera' : `fino alle ${fmtTime(r.status.until)}`,
+    sublabel: !r.status.free
+      ? `fino alle ${fmtTime(r.status.until)}`
+      : !r.mapped
+        ? 'libera'
+        : r.status.next
+          ? `libera fino alle ore ${r.status.next.start}`
+          : 'libera per il resto della giornata',
     title: r.mapped
       ? `${r.label} — ${r.status.text}${r.status.event ? `: ${r.status.event.name}` : ''}`
       : 'Aula libera',
@@ -281,6 +289,7 @@ function selectMap(id) {
         />
         <div class="map-legend small">
           <span><span class="status-dot is-free"></span> libera</span>
+          <span><span class="status-dot is-free is-soon"></span> libera per meno di {{ FREE_SOON_MINUTES }} min</span>
           <span v-for="t in eventTypes" :key="t.name">
             <span class="status-dot" :style="{ background: t.color }"></span> {{ t.name }}
           </span>

@@ -1,7 +1,7 @@
 <script setup>
 /**
  * Mappa SVG di un piano.
- * - `layers`: [{ id, fill (colore o null = libera a righine), label, sublabel, title, interactive }]
+ * - `layers`: [{ id, fill (colore o null = libera a righine), freeSoon (righine gialle), label, sublabel, title, interactive }]
  * - il livello `sfondo` ha solo il contorno (5px, bianco/nero a seconda del tema)
  * - il livello `scritte` resta invariato (cambia solo il colore del testo col tema)
  */
@@ -64,6 +64,10 @@ function setup() {
     `<pattern id="free-stripes" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)">
        <rect width="10" height="10" fill="#ffffff"/>
        <rect width="3" height="10" fill="#d5d9de"/>
+     </pattern>
+     <pattern id="free-stripes-soon" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)">
+       <rect width="10" height="10" fill="#ffffff"/>
+       <rect width="3" height="10" fill="#f5c400"/>
      </pattern>`,
   )
 
@@ -87,6 +91,7 @@ function paint() {
     const layer = byId.get(id) || { id, fill: null }
     g.classList.add('room-layer')
     g.classList.toggle('is-free', !layer.fill)
+    g.classList.toggle('is-free-soon', !layer.fill && !!layer.freeSoon)
     g.classList.toggle('is-selected', id === props.selectedId)
     g.classList.toggle('is-hover', id === props.hoveredId)
     g.classList.toggle('is-interactive', !!layer.interactive)
@@ -104,7 +109,7 @@ function paint() {
       g.prepend(title)
     }
     title.textContent = layer.title || ''
-    for (const s of g.querySelectorAll(SHAPES)) s.style.fill = layer.fill || 'url(#free-stripes)'
+    for (const s of g.querySelectorAll(SHAPES)) s.style.fill = layer.fill || (layer.freeSoon ? 'url(#free-stripes-soon)' : 'url(#free-stripes)')
   }
 }
 
@@ -180,11 +185,15 @@ function drawLabels() {
       return w
     }
 
+    // titolo e sottotitolo vanno su due righe ciascuno se non stanno nella larghezza dell'aula
+    const subK = title ? 0.8 : 1
     let titleLines = title ? [title] : []
     if (title && measure(title, 700) > maxW) titleLines = splitTwoLines(title)
+    let subLines = sub ? [sub] : []
+    if (sub && measure(sub, 500) * subK > maxW) subLines = splitTwoLines(sub)
     const lines = [
       ...titleLines.map((text) => ({ text, weight: 700, k: 1 })),
-      ...(sub ? [{ text: sub, weight: 500, k: title ? 0.8 : 1 }] : []),
+      ...subLines.map((text) => ({ text, weight: 500, k: subK })),
     ]
 
     let size = base
