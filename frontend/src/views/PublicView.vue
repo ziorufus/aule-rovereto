@@ -172,11 +172,11 @@ const mapLayers = computed(() =>
     freeSoon: r.status.free && r.status.soon,
     label: r.mapped ? r.label : null,
     sublabel: !r.status.free
-      ? `fino alle ${fmtTime(r.status.until)}`
+      ? `occupata fino alle ${fmtTime(r.status.until)}`
       : !r.mapped
         ? 'libera'
         : r.status.next
-          ? `libera fino alle ore ${r.status.next.start}`
+          ? `libera fino alle ${r.status.next.start}`
           : 'libera per il resto della giornata',
     title: r.mapped
       ? `${r.label} — ${r.status.text}${r.status.event ? `: ${r.status.event.name}` : ''}`
