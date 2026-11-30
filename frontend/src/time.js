@@ -1,6 +1,6 @@
 // Ore espresse in minuti dalla mezzanotte; date in formato ISO (YYYY-MM-DD), ora locale.
 export const DAY_START = 7 * 60 + 30
-export const DAY_END = 21 * 60
+export const DAY_END = 24 * 60 // mezzanotte (mostrata come 24:00)
 export const STEP = 30
 
 export const toMinutes = (hhmm) => {

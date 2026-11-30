@@ -23,7 +23,7 @@ const span = DAY_END - DAY_START
 const pct = (m) => `${((Math.min(DAY_END, Math.max(DAY_START, m)) - DAY_START) / span) * 100}%`
 const hours = computed(() => {
   const out = []
-  for (let m = 8 * 60; m <= DAY_END; m += 120) out.push(m)
+  for (let m = 8 * 60; m < DAY_END; m += 120) out.push(m)
   return out
 })
 const blocks = computed(() =>
