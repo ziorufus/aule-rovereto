@@ -1,6 +1,7 @@
 from datetime import date, datetime
 
 from app.db import SessionLocal
+from app.models import EventType
 from app.sync import store_day
 
 from .conftest import EXAMPLES, fake_payload
@@ -103,3 +104,16 @@ def test_full_flow(admin):
     with SessionLocal() as db:
         assert db.scalar(select(func.count()).select_from(LayerMapping).where(LayerMapping.map_id == m0["id"])) == 0
     assert admin.get("/api/admin/sync").json()["days_synced"] >= 1
+
+
+def test_legend_hides_types(client):
+    with SessionLocal() as db:
+        db.add(EventType(name="chiusura_type", color="#BDF2F2"))
+        db.commit()
+    try:
+        types = client.get("/api/events", params={"date": "2026-12-08"}).json()["types"]
+        assert "chiusura_type" not in {t["name"] for t in types}
+    finally:
+        with SessionLocal() as db:
+            db.delete(db.get(EventType, "chiusura_type"))
+            db.commit()

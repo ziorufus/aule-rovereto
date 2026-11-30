@@ -13,6 +13,13 @@ router = APIRouter(prefix="/api", tags=["public"])
 
 DEFAULT_EVENT_COLOR = "#C5FFB1"
 
+# Tipi di evento da NON mostrare nella legenda (gli eventi restano comunque visibili su mappa ed elenco).
+# Il nome è quello del campo `type` di EasyAcademy.
+# - chiusura_type: chiusure per festività, es. "Festività: Immacolata concezione" (tutte le aule, 00:00–24:00)
+LEGEND_HIDDEN_TYPES = {
+    "chiusura_type",
+}
+
 # I pastelli di EasyAcademy sono molto chiari: li scuriamo un po' in uscita (nel DB restano originali).
 # Luminosità HLS ridotta di SHADE_DARKEN, saturazione moltiplicata per SHADE_SATURATION.
 SHADE_DARKEN = 0.10
@@ -112,5 +119,9 @@ def day_events(date: date, db: Session = Depends(get_db)):
             )
             for e in events
         ],
-        types=[EventTypeOut(name=name, color=shade_color(c)) for name, c in sorted(colors.items())],
+        types=[
+            EventTypeOut(name=name, color=shade_color(c))
+            for name, c in sorted(colors.items())
+            if name not in LEGEND_HIDDEN_TYPES
+        ],
     )
