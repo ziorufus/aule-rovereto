@@ -172,7 +172,7 @@ const mapLayers = computed(() =>
     freeSoon: r.status.free && r.status.soon,
     label: r.mapped ? r.label : null,
     sublabel: !r.status.free
-      ? `occupata fino alle ${fmtTime(r.status.until)}`
+      ? `fino alle ${fmtTime(r.status.until)}`
       : !r.mapped
         ? 'libera'
         : r.status.next
