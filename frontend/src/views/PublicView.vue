@@ -289,7 +289,7 @@ function selectMap(id) {
         />
         <div class="map-legend small">
           <span><span class="status-dot is-free"></span> libera</span>
-          <span><span class="status-dot is-free is-soon"></span> libera per meno di {{ FREE_SOON_MINUTES }} min</span>
+          <span><span class="status-dot is-free is-soon"></span> libera per {{ FREE_SOON_MINUTES }} min o meno</span>
           <span v-for="t in eventTypes" :key="t.name">
             <span class="status-dot" :style="{ background: t.color }"></span> {{ t.name }}
           </span>

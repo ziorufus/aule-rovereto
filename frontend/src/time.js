@@ -1,8 +1,8 @@
 // Ore espresse in minuti dalla mezzanotte; date in formato ISO (YYYY-MM-DD), ora locale.
 export const DAY_START = 7 * 60 + 30
 export const DAY_END = 24 * 60 // mezzanotte (mostrata come 24:00)
-export const STEP = 30
-/** Un'aula libera che verrà occupata entro questi minuti è "in scadenza" (righine gialle). */
+export const STEP = 5
+/** Un'aula libera che verrà occupata entro questi minuti (compresi) è "in scadenza" (righine gialle). */
 export const FREE_SOON_MINUTES = 30
 
 export const toMinutes = (hhmm) => {
@@ -54,7 +54,7 @@ export function roomStatus(events, t) {
     free: true,
     event: null,
     next,
-    soon: !!next && toMinutes(next.start) - t < FREE_SOON_MINUTES,
+    soon: !!next && toMinutes(next.start) - t <= FREE_SOON_MINUTES,
     text: next ? `Libera fino alle ore ${next.start}` : 'Libera per il resto della giornata',
   }
 }

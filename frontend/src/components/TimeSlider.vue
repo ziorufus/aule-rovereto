@@ -4,7 +4,7 @@ import { DAY_END, DAY_START, STEP, fmtTime } from '../time.js'
 
 const model = defineModel({ type: Number, required: true }) // minuti dalla mezzanotte
 
-// Lo slider va a passi di 30 minuti; "Adesso" può impostare un minuto qualsiasi.
+// Lo slider va a passi di STEP minuti; "Adesso" può impostare un minuto qualsiasi.
 const snapped = computed(() => Math.round((model.value - DAY_START) / STEP) * STEP + DAY_START)
 const fill = computed(() => (snapped.value - DAY_START) / (DAY_END - DAY_START))
 </script>
