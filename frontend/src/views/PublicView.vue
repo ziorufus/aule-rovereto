@@ -34,7 +34,7 @@ const date = ref(isValidIso(q.date) ? q.date : todayIso())
 const minutes = ref(
   /^\d{2}:\d{2}$/.test(q.time || '') ? Math.min(DAY_END, Math.max(DAY_START, toMinutes(q.time))) : nowMinutes(),
 )
-const day = ref({ events: [], synced_at: null })
+const day = ref({ events: [], synced_at: null, last_sync: null })
 const loadingMaps = ref(true)
 const loadingDay = ref(false)
 const error = ref('')
@@ -86,9 +86,10 @@ watch([mapId, date, minutes, live], () => {
 
 // --- Caricamento dati -----------------------------------------------------------------
 let dayRequest = 0
-async function loadDay() {
+/** `background`: aggiornamento periodico, senza indicatore e senza svuotare i dati se fallisce. */
+async function loadDay({ background = false } = {}) {
   const token = ++dayRequest
-  loadingDay.value = true
+  if (!background) loadingDay.value = true
   try {
     const data = await api.get(`/api/events?date=${date.value}`)
     if (token === dayRequest) {
@@ -96,14 +97,19 @@ async function loadDay() {
       error.value = ''
     }
   } catch (e) {
-    if (token === dayRequest) {
-      day.value = { events: [], synced_at: null }
+    if (token === dayRequest && !background) {
+      day.value = { events: [], synced_at: null, last_sync: null }
       error.value = `Impossibile caricare le prenotazioni: ${e.message}`
     }
   } finally {
     if (token === dayRequest) loadingDay.value = false
   }
 }
+
+// In modalità "Adesso" (es. schermo lasciato acceso) i dati del giorno si riscaricano ogni tanto
+const LIVE_RELOAD_MS = 5 * 60_000
+const reloadTimer = setInterval(() => live.value && loadDay({ background: true }), LIVE_RELOAD_MS)
+onBeforeUnmount(() => clearInterval(reloadTimer))
 
 onMounted(async () => {
   try {
@@ -116,7 +122,7 @@ onMounted(async () => {
   }
 })
 loadDay()
-watch(date, loadDay) // l'unico caso in cui si interroga di nuovo il backend
+watch(date, () => loadDay()) // oltre al ricaricamento periodico in modalità "Adesso"
 
 function goNow() {
   live.value = true
@@ -281,6 +287,13 @@ function selectMap(id) {
         </div>
       </section>
     </main>
+
+    <footer class="app-footer small fg-secondary">
+      <span>Dati orari: <a href="https://easyacademy.unitn.it/" target="_blank" rel="noopener">EasyAcademy UniTrento</a></span>
+      <span>Ultimo aggiornamento: {{ day.last_sync ? formatDateTime(day.last_sync) : '—' }}</span>
+      <span>Mappe schematiche ricavate dalle piante degli edifici.</span>
+      <span>Basato sull'idea: <a href="https://povo.unitintrento.it/" target="_blank" rel="noopener">UNITiN</a></span>
+    </footer>
 
     <RoomDialog :room="selectedRoom" :date="date" :minutes="minutes" @close="selectedId = null" />
   </div>

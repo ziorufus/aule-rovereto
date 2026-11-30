@@ -13,8 +13,9 @@ def test_example_layers():
 
 
 def test_missing_reserved_layer_warns():
-    p = process_svg((EXAMPLES / "mappa-piomarta-1.svg").read_bytes())
-    assert "magna" in p.layers
+    svg = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g id="sfondo"><rect width="10" height="10"/></g><g id="magna"><rect width="5" height="5"/></g></svg>'
+    p = process_svg(svg)
+    assert p.layers == ["magna"]
     assert any("scritte" in w for w in p.warnings)
 
 

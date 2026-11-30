@@ -276,6 +276,24 @@ body,
   text-align: center;
 }
 
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 0;
+  padding: 0 1rem 0.75rem;
+  text-align: center;
+}
+
+.app-footer > span + span::before {
+  content: '·';
+  margin: 0 0.5rem;
+}
+
+.app-footer a {
+  color: inherit;
+}
+
 /* --- Mappa SVG ------------------------------------------------------------------ */
 .floor-map {
   flex: 1;

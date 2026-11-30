@@ -1,7 +1,7 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from ..db import get_db
@@ -80,6 +80,7 @@ def day_events(date: date, db: Session = Depends(get_db)):
     return DayEventsOut(
         date=date,
         synced_at=sync.synced_at if sync else None,
+        last_sync=db.scalar(select(func.max(DaySync.synced_at))),
         events=[
             EventOut(
                 room_code=e.room_code,

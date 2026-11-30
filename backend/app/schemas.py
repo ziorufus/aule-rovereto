@@ -43,6 +43,7 @@ class EventOut(BaseModel):
 class DayEventsOut(BaseModel):
     date: date
     synced_at: datetime | None
+    last_sync: datetime | None  # ultima chiamata riuscita a EasyAcademy (qualsiasi giorno)
     events: list[EventOut]
 
 

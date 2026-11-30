@@ -48,12 +48,16 @@ def test_full_flow(admin):
     r1 = _upload(admin, "Piano 1", "mappa-piomarta-1.svg")
     assert r1.status_code == 201, r1.text
     m1 = r1.json()
-    assert any("scritte" in w for w in m1["warnings"])
+    assert m1["warnings"] == []
     r0 = _upload(admin, "Piano terra", "mappa-piomarta-0.svg")
     m0 = r0.json()
 
     # nessuna aula mappata: nessun evento esposto
-    assert admin.get("/api/events", params={"date": "2026-12-01"}).json()["events"] == []
+    day = admin.get("/api/events", params={"date": "2026-12-01"}).json()
+    assert day["events"] == []
+    # ultima chiamata riuscita: vale anche per un giorno mai sincronizzato
+    assert day["last_sync"] is not None
+    assert admin.get("/api/events", params={"date": "2027-01-01"}).json()["last_sync"] == day["last_sync"]
 
     r = admin.put(
         f"/api/admin/maps/{m1['id']}/layers",
