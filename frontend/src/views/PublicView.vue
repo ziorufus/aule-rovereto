@@ -300,7 +300,7 @@ function selectMap(id) {
     <footer class="app-footer small fg-secondary">
       <span>Dati orari: <a href="https://easyacademy.unitn.it/" target="_blank" rel="noopener">EasyAcademy UniTrento</a></span>
       <span>Ultimo aggiornamento: {{ day.last_sync ? formatDateTime(day.last_sync) : '—' }}</span>
-      <span>Mappe schematiche ricavate dalle piante degli edifici.</span>
+      <span>Mappe schematiche ricavate dalle piante degli edifici</span>
       <span>Basato sull'idea: <a href="https://povo.unitintrento.it/" target="_blank" rel="noopener">UNITiN</a></span>
     </footer>
 
