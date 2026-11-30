@@ -55,6 +55,7 @@ def test_full_flow(admin):
     # nessuna aula mappata: nessun evento esposto
     day = admin.get("/api/events", params={"date": "2026-12-01"}).json()
     assert day["events"] == []
+    assert {t["name"] for t in day["types"]} >= {"Lezione"}
     # ultima chiamata riuscita: vale anche per un giorno mai sincronizzato
     assert day["last_sync"] is not None
     assert admin.get("/api/events", params={"date": "2027-01-01"}).json()["last_sync"] == day["last_sync"]

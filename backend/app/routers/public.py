@@ -1,3 +1,4 @@
+import colorsys
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -6,11 +7,29 @@ from sqlalchemy.orm import Session, selectinload
 
 from ..db import get_db
 from ..models import DaySync, Event, EventType, LayerMapping, Map, Room
-from ..schemas import DayEventsOut, EventOut, LayerOut, MapOut, RoomOut
+from ..schemas import DayEventsOut, EventOut, EventTypeOut, LayerOut, MapOut, RoomOut
 
 router = APIRouter(prefix="/api", tags=["public"])
 
 DEFAULT_EVENT_COLOR = "#C5FFB1"
+
+# I pastelli di EasyAcademy sono molto chiari: li scuriamo un po' in uscita (nel DB restano originali).
+# Luminosità HLS ridotta di SHADE_DARKEN, saturazione moltiplicata per SHADE_SATURATION.
+SHADE_DARKEN = 0.10
+SHADE_SATURATION = 0.70
+
+
+def shade_color(hex_color: str) -> str:
+    h = hex_color.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    try:
+        r, g, b = (int(h[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    except ValueError:
+        return hex_color
+    hue, light, sat = colorsys.rgb_to_hls(r, g, b)
+    r, g, b = colorsys.hls_to_rgb(hue, max(0.0, light - SHADE_DARKEN), sat * SHADE_SATURATION)
+    return "#{:02X}{:02X}{:02X}".format(*(round(x * 255) for x in (r, g, b)))
 
 
 def serialize_map(m: Map, rooms: dict[str, Room], cls=MapOut, **extra):
@@ -88,9 +107,10 @@ def day_events(date: date, db: Session = Depends(get_db)):
                 end=e.end,
                 name=e.name,
                 type=e.type,
-                color=colors.get(e.type, DEFAULT_EVENT_COLOR),
+                color=shade_color(colors.get(e.type, DEFAULT_EVENT_COLOR)),
                 teachers=e.teachers,
             )
             for e in events
         ],
+        types=[EventTypeOut(name=name, color=shade_color(c)) for name, c in sorted(colors.items())],
     )

@@ -40,11 +40,17 @@ class EventOut(BaseModel):
     teachers: str
 
 
+class EventTypeOut(BaseModel):
+    name: str
+    color: str
+
+
 class DayEventsOut(BaseModel):
     date: date
     synced_at: datetime | None
     last_sync: datetime | None  # ultima chiamata riuscita a EasyAcademy (qualsiasi giorno)
     events: list[EventOut]
+    types: list[EventTypeOut]  # tutti i tipi di evento noti, per la legenda
 
 
 class LayerMappingIn(BaseModel):

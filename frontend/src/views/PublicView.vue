@@ -35,7 +35,7 @@ const date = ref(isValidIso(q.date) ? q.date : todayIso())
 const minutes = ref(
   /^\d{2}:\d{2}$/.test(q.time || '') ? Math.min(DAY_END, Math.max(DAY_START, toMinutes(q.time))) : nowMinutes(),
 )
-const day = ref({ events: [], synced_at: null, last_sync: null })
+const day = ref({ events: [], types: [], synced_at: null, last_sync: null })
 const loadingMaps = ref(true)
 const loadingDay = ref(false)
 const error = ref('')
@@ -99,7 +99,7 @@ async function loadDay({ background = false } = {}) {
     }
   } catch (e) {
     if (token === dayRequest && !background) {
-      day.value = { events: [], synced_at: null, last_sync: null }
+      day.value = { ...day.value, events: [], synced_at: null }
       error.value = `Impossibile caricare le prenotazioni: ${e.message}`
     }
   } finally {
@@ -190,15 +190,8 @@ const counts = computed(() => {
   return { free, busy: listRooms.value.length - free }
 })
 
-// Legenda: i tipi di evento presenti nella giornata (su tutte le mappe), con il loro colore
-const eventTypes = computed(() => {
-  const out = new Map()
-  for (const e of day.value.events) {
-    const name = e.type || 'Altro'
-    if (!out.has(name)) out.set(name, e.color)
-  }
-  return [...out].map(([name, color]) => ({ name, color })).sort((a, b) => a.name.localeCompare(b.name, 'it'))
-})
+// Legenda: tutti i tipi di evento noti (anche se oggi non compaiono), con il loro colore
+const eventTypes = computed(() => day.value.types || [])
 
 function selectMap(id) {
   mapId.value = id
