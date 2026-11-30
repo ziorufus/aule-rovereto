@@ -266,6 +266,7 @@ function selectMap(id) {
       </aside>
 
       <section class="map-panel" :class="{ 'is-hidden-mobile': mobileTab !== 'map' }" aria-label="Mappa">
+        <h2 v-if="currentMap" class="map-title">{{ currentMap.name }}</h2>
         <div v-if="!loadingMaps && !maps.length" class="empty-state">
           <p class="mb-1 fw-medium">Nessuna mappa configurata.</p>
           <p class="small fg-secondary mb-0">Le mappe si aggiungono dall'area amministrativa.</p>
