@@ -55,7 +55,7 @@ export function roomStatus(events, t) {
     event: null,
     next,
     soon: !!next && toMinutes(next.start) - t <= FREE_SOON_MINUTES,
-    text: next ? `Libera fino alle ore ${next.start}` : 'Libera per il resto della giornata',
+    text: next ? `Libera fino alle ${next.start}` : 'Libera per il resto della giornata',
   }
 }
 
