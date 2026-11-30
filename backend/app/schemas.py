@@ -1,0 +1,68 @@
+from datetime import date, datetime
+
+from pydantic import BaseModel
+
+
+class RoomOut(BaseModel):
+    code: str
+    name: str
+    capacity: int | None = None
+    area: str | None = None
+
+
+class LayerOut(BaseModel):
+    layer_id: str
+    room_code: str | None = None
+    label: str | None = None
+    room: RoomOut | None = None
+
+
+class MapOut(BaseModel):
+    id: int
+    name: str
+    position: int
+    svg_url: str
+    layers: list[LayerOut]
+    updated_at: datetime
+
+
+class AdminMapOut(MapOut):
+    warnings: list[str] = []
+
+
+class EventOut(BaseModel):
+    room_code: str
+    start: str
+    end: str
+    name: str
+    type: str
+    color: str
+    teachers: str
+
+
+class DayEventsOut(BaseModel):
+    date: date
+    synced_at: datetime | None
+    events: list[EventOut]
+
+
+class LayerMappingIn(BaseModel):
+    layer_id: str
+    room_code: str | None = None
+    label: str | None = None
+
+
+class OrderIn(BaseModel):
+    ids: list[int]
+
+
+class SyncStatusOut(BaseModel):
+    enabled: bool
+    num_days: int
+    query_interval: float
+    today_every_n_ticks: int
+    last_run: str | None
+    last_error: str | None
+    cursor: str | None
+    days_synced: int
+    rooms: int

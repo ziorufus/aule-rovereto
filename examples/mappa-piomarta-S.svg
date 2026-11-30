@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 761.45 515.7">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #ed1c24;
+      }
+
+      .cls-2 {
+        fill: #231f20;
+        font-family: Roboto-Medium, Roboto;
+        font-size: 24px;
+        font-weight: 500;
+      }
+    </style>
+  </defs>
+  <g id="sfondo">
+    <polygon class="cls-1" points="635.24 22.02 635.24 114.54 462.03 114.54 462.03 93.37 303.6 93.37 303.6 114.54 130.4 114.54 130.4 22.02 19.43 22.02 19.43 498.07 130.4 498.07 635.24 498.07 746.21 498.07 746.21 22.02 635.24 22.02"/>
+  </g>
+  <g id="info3">
+    <rect class="cls-1" x="35.53" y="132.14" width="80.47" height="99.95"/>
+  </g>
+  <g id="info1">
+    <rect class="cls-1" x="320.58" y="246.84" width="120.28" height="231.19"/>
+  </g>
+  <g id="info2">
+    <rect class="cls-1" x="131.11" y="132.14" width="140.97" height="99.95"/>
+  </g>
+  <g id="studio-nord">
+    <rect class="cls-1" x="458.92" y="246.84" width="172.17" height="120.28"/>
+  </g>
+  <g id="studio-sud">
+    <rect class="cls-1" x="131.11" y="246.84" width="172.17" height="120.28"/>
+  </g>
+  <g id="aula-21">
+    <rect class="cls-1" x="649.14" y="30.8" width="80.47" height="201.29"/>
+  </g>
+  <g id="scritte">
+    <text class="cls-2" transform="translate(335.44 40.45)"><tspan x="0" y="0">Giardino</tspan></text>
+    <text class="cls-2" transform="translate(353.15 182.11)"><tspan x="0" y="0">Scala</tspan></text>
+  </g>
+</svg>

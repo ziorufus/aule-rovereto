@@ -1,0 +1,275 @@
+<script setup>
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { api } from '../api.js'
+import DatePicker from '../components/DatePicker.vue'
+import FloorMap from '../components/FloorMap.vue'
+import RoomDialog from '../components/RoomDialog.vue'
+import RoomList from '../components/RoomList.vue'
+import ThemeToggle from '../components/ThemeToggle.vue'
+import TimeSlider from '../components/TimeSlider.vue'
+import {
+  DAY_END,
+  DAY_START,
+  fmtTime,
+  formatDateTime,
+  isValidIso,
+  nowMinutes,
+  roomStatus,
+  shortRoomName,
+  toMinutes,
+  todayIso,
+} from '../time.js'
+
+const SITE_TITLE = import.meta.env.VITE_SITE_TITLE || 'Aule del Dipartimento'
+
+const route = useRoute()
+const router = useRouter()
+
+// --- Stato (inizializzato dall'URL, così un link riporta alla stessa vista) ----------
+const q = route.query
+const maps = ref([])
+const mapId = ref(Number(q.map) || null)
+const date = ref(isValidIso(q.date) ? q.date : todayIso())
+const minutes = ref(
+  /^\d{2}:\d{2}$/.test(q.time || '') ? Math.min(DAY_END, Math.max(DAY_START, toMinutes(q.time))) : nowMinutes(),
+)
+const day = ref({ events: [], synced_at: null })
+const loadingMaps = ref(true)
+const loadingDay = ref(false)
+const error = ref('')
+const selectedId = ref(null)
+const hoveredId = ref(null)
+const mobileTab = ref('map')
+
+// Sopra il breakpoint md (768px) elenco e mappa sono sempre visibili insieme
+const desktopQuery = matchMedia('(width >= 768px)')
+const isDesktop = ref(desktopQuery.matches)
+const onDesktopChange = (e) => (isDesktop.value = e.matches)
+desktopQuery.addEventListener('change', onDesktopChange)
+onBeforeUnmount(() => desktopQuery.removeEventListener('change', onDesktopChange))
+
+// Modalità "Adesso": data e ora seguono il tempo finché l'utente non cambia slider o giorno.
+// È attiva anche all'apertura senza data/ora nell'URL.
+const live = ref(!q.date && !q.time)
+const LIVE_TICK_MS = 15_000
+
+function followNow() {
+  const today = todayIso()
+  if (date.value !== today) date.value = today // a mezzanotte ricarica i dati del nuovo giorno
+  minutes.value = nowMinutes()
+}
+
+const liveTimer = setInterval(() => live.value && followNow(), LIVE_TICK_MS)
+const onVisible = () => document.visibilityState === 'visible' && live.value && followNow()
+document.addEventListener('visibilitychange', onVisible)
+onBeforeUnmount(() => {
+  clearInterval(liveTimer)
+  document.removeEventListener('visibilitychange', onVisible)
+})
+
+function setDateManually(d) {
+  live.value = false
+  date.value = d
+}
+function setTimeManually(m) {
+  live.value = false
+  minutes.value = m
+}
+
+// In modalità "Adesso" l'URL non contiene data e ora, così un link (o un ricaricamento) resta "live"
+watch([mapId, date, minutes, live], () => {
+  const query = { map: mapId.value ?? undefined }
+  if (!live.value) Object.assign(query, { date: date.value, time: fmtTime(minutes.value) })
+  router.replace({ query })
+})
+
+// --- Caricamento dati -----------------------------------------------------------------
+let dayRequest = 0
+async function loadDay() {
+  const token = ++dayRequest
+  loadingDay.value = true
+  try {
+    const data = await api.get(`/api/events?date=${date.value}`)
+    if (token === dayRequest) {
+      day.value = data
+      error.value = ''
+    }
+  } catch (e) {
+    if (token === dayRequest) {
+      day.value = { events: [], synced_at: null }
+      error.value = `Impossibile caricare le prenotazioni: ${e.message}`
+    }
+  } finally {
+    if (token === dayRequest) loadingDay.value = false
+  }
+}
+
+onMounted(async () => {
+  try {
+    maps.value = await api.get('/api/maps')
+    if (!maps.value.some((m) => m.id === mapId.value)) mapId.value = maps.value[0]?.id ?? null
+  } catch (e) {
+    error.value = `Impossibile caricare le mappe: ${e.message}`
+  } finally {
+    loadingMaps.value = false
+  }
+})
+loadDay()
+watch(date, loadDay) // l'unico caso in cui si interroga di nuovo il backend
+
+function goNow() {
+  live.value = true
+  followNow()
+}
+
+// --- Occupazione (calcolata lato client) ----------------------------------------------
+const currentMap = computed(() => maps.value.find((m) => m.id === mapId.value) || null)
+
+const eventsByRoom = computed(() => {
+  const out = new Map()
+  for (const e of day.value.events) {
+    if (!out.has(e.room_code)) out.set(e.room_code, [])
+    out.get(e.room_code).push(e)
+  }
+  return out
+})
+
+const rooms = computed(() =>
+  (currentMap.value?.layers || []).map((l) => {
+    const events = l.room_code ? eventsByRoom.value.get(l.room_code) || [] : []
+    const status = roomStatus(events, minutes.value)
+    return {
+      id: l.layer_id,
+      mapped: !!l.room_code,
+      roomCode: l.room_code,
+      room: l.room,
+      label: l.label || shortRoomName(l.room?.name) || l.room_code || null,
+      events,
+      status,
+    }
+  }),
+)
+
+const listRooms = computed(() =>
+  rooms.value
+    .filter((r) => r.mapped)
+    .sort((a, b) => a.label.localeCompare(b.label, 'it', { numeric: true, sensitivity: 'base' })),
+)
+
+const mapLayers = computed(() =>
+  rooms.value.map((r) => ({
+    id: r.id,
+    interactive: r.mapped,
+    fill: r.status.free ? null : r.status.event.color,
+    label: r.mapped ? r.label : null,
+    sublabel: r.status.free ? 'libera' : `fino alle ${fmtTime(r.status.until)}`,
+    title: r.mapped
+      ? `${r.label} — ${r.status.text}${r.status.event ? `: ${r.status.event.name}` : ''}`
+      : 'Aula libera',
+  })),
+)
+
+const selectedRoom = computed(() => rooms.value.find((r) => r.id === selectedId.value && r.mapped) || null)
+const counts = computed(() => {
+  const free = listRooms.value.filter((r) => r.status.free).length
+  return { free, busy: listRooms.value.length - free }
+})
+
+function selectMap(id) {
+  mapId.value = id
+  selectedId.value = null
+  hoveredId.value = null
+}
+</script>
+
+<template>
+  <div class="public-page">
+    <header class="app-header">
+      <div class="header-left">
+        <h1 class="app-title">{{ SITE_TITLE }}</h1>
+        <nav class="map-chips" aria-label="Mappe">
+          <button
+            v-for="m in maps"
+            :key="m.id"
+            type="button"
+            class="chip chip-big"
+            :class="{ active: m.id === mapId }"
+            :aria-pressed="m.id === mapId"
+            @click="selectMap(m.id)"
+          >
+            {{ m.name }}
+          </button>
+        </nav>
+      </div>
+      <div class="header-controls">
+        <DatePicker :model-value="date" @update:model-value="setDateManually" />
+        <TimeSlider :model-value="minutes" @update:model-value="setTimeManually" />
+        <button
+          type="button"
+          class="btn-now theme-primary"
+          :class="live ? 'btn-solid' : 'btn-outline'"
+          :aria-pressed="live"
+          :title="live ? 'Data e ora seguono il tempo reale' : 'Torna a oggi, ora attuale, e segui il tempo'"
+          @click="goNow"
+        >
+          <span v-if="live" class="live-dot" aria-hidden="true"></span>Adesso
+        </button>
+        <ThemeToggle />
+      </div>
+    </header>
+
+    <div v-if="error" class="alert theme-danger mx-3 mb-2">{{ error }}</div>
+
+    <ul class="nav nav-tabs md:d-none px-3" role="tablist">
+      <li class="nav-item">
+        <button type="button" class="nav-link" :class="{ active: mobileTab === 'map' }" role="tab" :aria-selected="mobileTab === 'map'" @click="mobileTab = 'map'">Mappa</button>
+      </li>
+      <li class="nav-item">
+        <button type="button" class="nav-link" :class="{ active: mobileTab === 'list' }" role="tab" :aria-selected="mobileTab === 'list'" @click="mobileTab = 'list'">
+          Elenco <span class="fg-secondary small">({{ counts.free }} libere)</span>
+        </button>
+      </li>
+    </ul>
+
+    <main class="app-main">
+      <aside class="room-panel" :class="{ 'is-hidden-mobile': mobileTab !== 'list' }" aria-label="Elenco aule">
+        <div class="room-panel-header">
+          <span class="fw-semibold">{{ currentMap?.name || 'Aule' }}</span>
+          <span class="small fg-secondary">{{ counts.free }} libere · {{ counts.busy }} occupate</span>
+        </div>
+        <div class="room-panel-body">
+          <RoomList :rooms="listRooms" :selected-id="selectedId" :hovered-id="hoveredId" @select="selectedId = $event" @hover="hoveredId = $event" />
+        </div>
+        <div class="room-panel-footer small fg-secondary">
+          <span v-if="loadingDay">Caricamento prenotazioni…</span>
+          <span v-else-if="day.synced_at">Dati aggiornati al {{ formatDateTime(day.synced_at) }}</span>
+          <span v-else>Dati non ancora disponibili per questo giorno</span>
+        </div>
+      </aside>
+
+      <section class="map-panel" :class="{ 'is-hidden-mobile': mobileTab !== 'map' }" aria-label="Mappa">
+        <div v-if="!loadingMaps && !maps.length" class="empty-state">
+          <p class="mb-1 fw-medium">Nessuna mappa configurata.</p>
+          <p class="small fg-secondary mb-0">Le mappe si aggiungono dall'area amministrativa.</p>
+        </div>
+        <FloorMap
+          v-else-if="currentMap"
+          :svg-url="currentMap.svg_url"
+          :layers="mapLayers"
+          :selected-id="selectedId"
+          :hovered-id="hoveredId"
+          :active="isDesktop || mobileTab === 'map'"
+          @select="selectedId = $event"
+          @hover="hoveredId = $event"
+        />
+        <div class="map-legend small">
+          <span><span class="status-dot is-free"></span> libera</span>
+          <span><span class="status-dot legend-busy"></span> occupata (colore per tipo di evento)</span>
+        </div>
+      </section>
+    </main>
+
+    <RoomDialog :room="selectedRoom" :date="date" :minutes="minutes" @close="selectedId = null" />
+  </div>
+</template>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 866.12 592.25">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #ed1c24;
+      }
+
+      .cls-2 {
+        fill: #231f20;
+        font-family: Roboto-Medium, Roboto;
+        font-size: 24px;
+        font-weight: 500;
+      }
+    </style>
+  </defs>
+  <g id="sfondo">
+    <polygon class="cls-1" points="697.69 76.96 697.69 169.48 524.49 169.48 524.49 148.31 366.05 148.31 366.05 169.48 192.85 169.48 192.85 76.96 81.88 76.96 81.88 553.01 192.85 553.01 697.69 553.01 808.66 553.01 808.66 76.96 697.69 76.96"/>
+  </g>
+  <g id="didattica-1">
+    <rect class="cls-1" x="97.98" y="90.82" width="80.47" height="196.21"/>
+  </g>
+  <g id="magna">
+    <rect class="cls-1" x="383.04" y="324.2" width="120.28" height="208.76"/>
+  </g>
+  <g id="aula-15">
+    <rect class="cls-1" x="193.56" y="187.08" width="105.74" height="99.95"/>
+  </g>
+  <g id="aula-11">
+    <rect class="cls-1" x="523.63" y="436.81" width="86.09" height="101.06"/>
+  </g>
+  <g id="aula-14">
+    <rect class="cls-1" x="560.33" y="186.53" width="132.3" height="101.06"/>
+  </g>
+  <g id="aula-12">
+    <rect class="cls-1" x="625.5" y="436.81" width="166.56" height="101.06"/>
+  </g>
+  <g id="didattica-2">
+    <rect class="cls-1" x="95.17" y="436.81" width="166.56" height="101.06"/>
+  </g>
+  <g id="aula-20">
+    <rect class="cls-1" x="276.64" y="436.81" width="86.09" height="101.06"/>
+  </g>
+  <g id="aula-13">
+    <rect class="cls-1" x="711.59" y="85.74" width="80.47" height="201.29"/>
+  </g>
+  <g id="scritte">
+    <text class="cls-2" transform="translate(415.6 233.84)"><tspan x="0" y="0">Scala</tspan></text>
+  </g>
+</svg>

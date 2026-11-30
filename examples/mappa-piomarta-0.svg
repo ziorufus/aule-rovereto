@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 866.12 592.91">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #ed1c24;
+      }
+
+      .cls-2 {
+        fill: #231f20;
+        font-family: Roboto-Medium, Roboto;
+        font-size: 24px;
+        font-weight: 500;
+      }
+
+      .cls-3 {
+        letter-spacing: 0em;
+      }
+    </style>
+  </defs>
+  <g id="sfondo">
+    <polygon class="cls-1" points="697.69 76.96 697.69 169.48 524.49 169.48 524.49 148.31 366.05 148.31 366.05 169.48 192.85 169.48 192.85 76.96 81.88 76.96 81.88 553.01 192.85 553.01 697.69 553.01 808.66 553.01 808.66 76.96 697.69 76.96"/>
+  </g>
+  <g id="aula-7">
+    <rect class="cls-1" x="97.98" y="85.74" width="80.47" height="201.29"/>
+  </g>
+  <g id="aula-8">
+    <rect class="cls-1" x="97.98" y="437.22" width="80.47" height="100.65"/>
+  </g>
+  <g id="aula-9">
+    <rect class="cls-1" x="187.31" y="436.81" width="80.47" height="100.65"/>
+  </g>
+  <g id="scritte">
+    <text class="cls-2" transform="translate(419.18 449.22)"><tspan class="cls-3" x="0" y="0">A</tspan><tspan x="15.77" y="0">trio</tspan></text>
+    <text class="cls-2" transform="translate(415.6 240.44)"><tspan x="0" y="0">Scala</tspan></text>
+    <text class="cls-2" transform="translate(395.45 586.41)"><tspan x="0" y="0">Ingresso</tspan></text>
+  </g>
+  <g id="aula-6">
+    <rect class="cls-1" x="193.56" y="187.08" width="140.98" height="99.95"/>
+  </g>
+  <g id="aula-1">
+    <rect class="cls-1" x="523.63" y="436.81" width="86.09" height="101.06"/>
+  </g>
+  <g id="aula-5">
+    <rect class="cls-1" x="560.33" y="186.53" width="132.3" height="101.06"/>
+  </g>
+  <g id="aula-2">
+    <rect class="cls-1" x="621.62" y="436.81" width="78.07" height="101.06"/>
+  </g>
+  <g id="aula-10">
+    <rect class="cls-1" x="276.64" y="436.81" width="86.09" height="101.06"/>
+  </g>
+  <g id="aula-4">
+    <rect class="cls-1" x="711.59" y="85.74" width="80.47" height="201.29"/>
+  </g>
+  <g id="aula-3">
+    <rect class="cls-1" x="711.59" y="436.81" width="80.47" height="100.65"/>
+  </g>
+</svg>
