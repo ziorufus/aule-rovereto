@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import JSON, Date, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -88,5 +88,7 @@ class LayerMapping(Base):
     layer_id: Mapped[str] = mapped_column(String(200))
     room_code: Mapped[str | None] = mapped_column(String(100))
     label: Mapped[str | None] = mapped_column(String(100))  # etichetta breve sulla mappa
+    # Aula non utilizzabile: quando non è prenotata appare "non utilizzabile" (righine rosse) anziché libera
+    unusable: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
 
     map: Mapped[Map] = relationship(back_populates="mappings")

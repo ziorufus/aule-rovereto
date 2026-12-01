@@ -50,6 +50,7 @@ def serialize_map(m: Map, rooms: dict[str, Room], cls=MapOut, **extra):
                 layer_id=layer_id,
                 room_code=lm.room_code if lm else None,
                 label=lm.label if lm else None,
+                unusable=lm.unusable if lm else False,
                 room=RoomOut(code=room.code, name=room.name, capacity=room.capacity, area=room.area)
                 if room
                 else None,

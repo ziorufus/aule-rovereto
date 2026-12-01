@@ -14,6 +14,7 @@ class LayerOut(BaseModel):
     layer_id: str
     room_code: str | None = None
     label: str | None = None
+    unusable: bool = False
     room: RoomOut | None = None
 
 
@@ -57,6 +58,7 @@ class LayerMappingIn(BaseModel):
     layer_id: str
     room_code: str | None = None
     label: str | None = None
+    unusable: bool = False
 
 
 class OrderIn(BaseModel):

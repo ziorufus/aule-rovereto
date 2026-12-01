@@ -57,13 +57,13 @@ function onBackdrop(e) {
       </div>
       <div class="dialog-body">
         <p class="mb-3">
-          <span class="status-dot me-1" :class="{ 'is-free': room.status.free, 'is-soon': room.status.free && room.status.soon }" :style="room.status.free ? null : { backgroundColor: room.status.event.color }"></span>
+          <span class="status-dot me-1" :class="{ 'is-free': room.status.free, 'is-soon': room.status.free && room.status.soon, 'is-unusable': room.status.unusable }" :style="room.status.event ? { backgroundColor: room.status.event.color } : null"></span>
           <strong>{{ room.status.text }}</strong>
           <span class="fg-secondary"> — {{ formatDateLong(date) }}, ore {{ fmtTime(minutes) }}</span>
         </p>
 
         <div class="timeline" aria-hidden="true">
-          <div class="timeline-track">
+          <div class="timeline-track" :class="{ 'is-unusable': room.unusable }">
             <div
               v-for="(b, i) in blocks"
               :key="i"

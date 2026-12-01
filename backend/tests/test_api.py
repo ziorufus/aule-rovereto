@@ -69,7 +69,17 @@ def test_full_flow(admin):
     assert r.status_code == 200, r.text
     layers = {l["layer_id"]: l for l in r.json()["layers"]}
     assert layers["magna"]["room"]["name"] == "Aula Magna" and layers["magna"]["label"] == "Magna"
+    assert layers["magna"]["unusable"] is False
     assert admin.put(f"/api/admin/maps/{m1['id']}/layers", json=[{"layer_id": "nope"}]).status_code == 422
+
+    # flag "non utilizzabile": si salva, si toglie, e da solo basta a tenere la riga
+    r = admin.put(f"/api/admin/maps/{m1['id']}/layers",
+                  json=[{"layer_id": "aula-11", "room_code": "E0705/A11 I", "unusable": True}])
+    assert {l["layer_id"]: l for l in r.json()["layers"]}["aula-11"]["unusable"] is True
+    pub = {l["layer_id"]: l for m in admin.get("/api/maps").json() for l in m["layers"]}
+    assert pub["aula-11"]["unusable"] is True
+    r = admin.put(f"/api/admin/maps/{m1['id']}/layers", json=[{"layer_id": "aula-11", "room_code": "E0705/A11 I"}])
+    assert {l["layer_id"]: l for l in r.json()["layers"]}["aula-11"]["unusable"] is False
 
     ev = admin.get("/api/events", params={"date": "2026-12-01"}).json()
     assert ev["synced_at"] is not None
