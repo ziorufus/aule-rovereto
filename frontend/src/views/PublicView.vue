@@ -288,13 +288,18 @@ function selectMap(id) {
           @select="selectedId = $event"
           @hover="hoveredId = $event"
         />
-        <div class="map-legend small">
-          <span><span class="status-dot is-free"></span> libera</span>
-          <span><span class="status-dot is-free is-soon"></span> libera per {{ FREE_SOON_MINUTES }} min o meno</span>
-          <span><span class="status-dot is-unusable"></span> non utilizzabile</span>
-          <span v-for="t in eventTypes" :key="t.name">
-            <span class="status-dot" :style="{ background: t.color }"></span> {{ t.name }}
-          </span>
+        <div class="map-legend-wrap">
+          <p class="map-legend-note small">
+            Le aule segnate come "non utilizzabili" possono essere usate solamente previa prenotazione.
+          </p>
+          <div class="map-legend small">
+            <span><span class="status-dot is-free"></span> libera</span>
+            <span><span class="status-dot is-free is-soon"></span> libera per {{ FREE_SOON_MINUTES }} min o meno</span>
+            <span><span class="status-dot is-unusable"></span> non utilizzabile</span>
+            <span v-for="t in eventTypes" :key="t.name">
+              <span class="status-dot" :style="{ background: t.color }"></span> {{ t.name }}
+            </span>
+          </div>
         </div>
       </section>
     </main>

@@ -291,6 +291,13 @@ body,
   color: var(--bs-fg-2);
 }
 
+.map-legend-note {
+  margin: 0;
+  padding-top: 0.5rem;
+  text-align: center;
+  color: var(--bs-fg-2);
+}
+
 .map-legend > span {
   display: inline-flex;
   align-items: center;
