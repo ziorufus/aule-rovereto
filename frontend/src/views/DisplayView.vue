@@ -156,7 +156,7 @@ const floors = computed(() =>
           teachers: e.teachers,
           type: e.type,
           start: e.start,
-          until: fmtTime(r.status.until),
+          until: e.end, // fine di questo evento (non "occupata fino a", che unisce eventi consecutivi)
         }
       })
       .sort((a, b) => a.label.localeCompare(b.label, 'it', { numeric: true, sensitivity: 'base' }))
