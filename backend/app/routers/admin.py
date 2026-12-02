@@ -108,7 +108,7 @@ def set_layers(map_id: int, items: list[LayerMappingIn], db: Session = Depends(g
         room_code = item.room_code or None
         label = (item.label or "").strip() or None
         lm = existing.get(item.layer_id)
-        if room_code is None and label is None:
+        if room_code is None and label is None and not item.unusable:
             if lm:
                 m.mappings.remove(lm)
             continue
@@ -117,6 +117,7 @@ def set_layers(map_id: int, items: list[LayerMappingIn], db: Session = Depends(g
             m.mappings.append(lm)
         lm.room_code = room_code
         lm.label = label
+        lm.unusable = item.unusable
     db.commit()
     return _out(db, m)
 

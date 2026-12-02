@@ -1,7 +1,8 @@
 <script setup>
 /**
  * Mappa SVG di un piano.
- * - `layers`: [{ id, fill (colore o null = libera a righine), freeSoon (righine gialle), label, sublabel, title, interactive }]
+ * - `layers`: [{ id, fill (colore o null = libera a righine), freeSoon (righine gialle),
+ *   unusable (righine rosse, se fill è null), label, sublabel, title, interactive }]
  * - il livello `sfondo` ha solo il contorno (5px, bianco/nero a seconda del tema)
  * - il livello `scritte` resta invariato (cambia solo il colore del testo col tema)
  */
@@ -70,6 +71,10 @@ function setup() {
      <pattern id="free-stripes-soon" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)">
        <rect width="10" height="10" fill="#ffffff"/>
        <rect width="3" height="10" fill="#f5c400"/>
+     </pattern>
+     <pattern id="unusable-stripes" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)">
+       <rect width="10" height="10" fill="#ffffff"/>
+       <rect width="3" height="10" fill="#e5484d"/>
      </pattern>`,
   )
 
@@ -92,8 +97,9 @@ function paint() {
   for (const [id, g] of layerEls) {
     const layer = byId.get(id) || { id, fill: null }
     g.classList.add('room-layer')
-    g.classList.toggle('is-free', !layer.fill)
-    g.classList.toggle('is-free-soon', !layer.fill && !!layer.freeSoon)
+    g.classList.toggle('is-free', !layer.fill && !layer.unusable)
+    g.classList.toggle('is-free-soon', !layer.fill && !layer.unusable && !!layer.freeSoon)
+    g.classList.toggle('is-unusable', !layer.fill && !!layer.unusable)
     g.classList.toggle('is-selected', id === props.selectedId)
     g.classList.toggle('is-hover', id === props.hoveredId)
     g.classList.toggle('is-interactive', !!layer.interactive)
@@ -111,7 +117,8 @@ function paint() {
       g.prepend(title)
     }
     title.textContent = layer.title || ''
-    for (const s of g.querySelectorAll(SHAPES)) s.style.fill = layer.fill || (layer.freeSoon ? 'url(#free-stripes-soon)' : 'url(#free-stripes)')
+    const pattern = layer.unusable ? 'unusable-stripes' : layer.freeSoon ? 'free-stripes-soon' : 'free-stripes'
+    for (const s of g.querySelectorAll(SHAPES)) s.style.fill = layer.fill || `url(#${pattern})`
   }
 }
 

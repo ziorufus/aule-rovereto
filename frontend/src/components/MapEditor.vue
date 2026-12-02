@@ -18,7 +18,8 @@ const saved = ref(false)
 const hoveredId = ref(null)
 const selectedId = ref(null)
 
-const toRows = (m) => m.layers.map((l) => ({ layer_id: l.layer_id, room_code: l.room_code || '', label: l.label || '' }))
+const toRows = (m) =>
+  m.layers.map((l) => ({ layer_id: l.layer_id, room_code: l.room_code || '', label: l.label || '', unusable: !!l.unusable }))
 watch(() => props.map, (m) => (rows.value = toRows(m)), { immediate: true })
 
 const roomsByCode = computed(() => new Map(props.rooms.map((r) => [r.code, r])))
@@ -37,9 +38,10 @@ const previewLayers = computed(() =>
     return {
       id: r.layer_id,
       interactive: true,
-      fill: r.room_code ? '#B9F4FF' : null,
+      fill: r.room_code && !r.unusable ? '#B9F4FF' : null,
+      unusable: r.unusable,
       label,
-      sublabel: r.room_code ? r.room_code : 'non associata',
+      sublabel: [r.room_code || 'non associata', r.unusable && 'non utilizzabile'].filter(Boolean).join(' · '),
       title: `Livello "${r.layer_id}"`,
     }
   }),
@@ -57,7 +59,12 @@ async function save() {
   error.value = ''
   saved.value = false
   try {
-    const payload = rows.value.map((r) => ({ layer_id: r.layer_id, room_code: r.room_code || null, label: r.label || null }))
+    const payload = rows.value.map((r) => ({
+      layer_id: r.layer_id,
+      room_code: r.room_code || null,
+      label: r.label || null,
+      unusable: r.unusable,
+    }))
     emit('saved', await api.put(`/api/admin/maps/${props.map.id}/layers`, payload))
     saved.value = true
   } catch (e) {
@@ -73,7 +80,8 @@ async function save() {
     <div class="map-editor-table">
       <p class="small fg-secondary mb-2">
         {{ mappedCount }} livelli associati su {{ rows.length }}. Le aule non associate risultano sempre libere;
-        l'etichetta è facoltativa (di default è il nome dell'aula).
+        l'etichetta è facoltativa (di default è il nome dell'aula). Un'aula "non utilizzabile" quando non è
+        prenotata appare a righine rosse anziché libera.
       </p>
       <table class="table table-sm align-middle mb-0">
         <thead>
@@ -81,6 +89,7 @@ async function save() {
             <th scope="col">Livello SVG</th>
             <th scope="col">Aula (API)</th>
             <th scope="col">Etichetta sulla mappa</th>
+            <th scope="col" class="text-center">Non utilizzabile</th>
           </tr>
         </thead>
         <tbody>
@@ -115,6 +124,15 @@ async function save() {
                 class="form-control form-control-sm"
                 :placeholder="shortRoomName(roomsByCode.get(r.room_code)?.name) || 'Etichetta'"
                 :aria-label="`Etichetta per il livello ${r.layer_id}`"
+                @focus="selectedId = r.layer_id"
+              />
+            </td>
+            <td class="text-center">
+              <input
+                v-model="r.unusable"
+                type="checkbox"
+                class="form-check-input"
+                :aria-label="`Livello ${r.layer_id} non utilizzabile`"
                 @focus="selectedId = r.layer_id"
               />
             </td>

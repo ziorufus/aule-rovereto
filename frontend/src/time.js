@@ -40,8 +40,9 @@ export const formatDateTime = (isoDateTime) =>
 /**
  * Stato di un'aula al minuto `t`, dati gli eventi della giornata (ordinati per inizio).
  * Gli eventi consecutivi o sovrapposti sono uniti per calcolare "occupata fino alle".
+ * Un'aula `unusable` non è mai libera: se non è prenotata è "non utilizzabile" (free e event a null/false).
  */
-export function roomStatus(events, t) {
+export function roomStatus(events, t, { unusable = false } = {}) {
   const sorted = [...events].sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
   const current = sorted.filter((e) => toMinutes(e.start) <= t && t < toMinutes(e.end))
   if (current.length) {
@@ -50,6 +51,7 @@ export function roomStatus(events, t) {
     return { free: false, event: current[0], until, text: `Occupata fino alle ${fmtTime(until)}` }
   }
   const next = sorted.find((e) => toMinutes(e.start) > t)
+  if (unusable) return { free: false, unusable: true, event: null, next, soon: false, text: 'Non utilizzabile' }
   return {
     free: true,
     event: null,

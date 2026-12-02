@@ -145,12 +145,13 @@ const eventsByRoom = computed(() => {
 const rooms = computed(() =>
   (currentMap.value?.layers || []).map((l) => {
     const events = l.room_code ? eventsByRoom.value.get(l.room_code) || [] : []
-    const status = roomStatus(events, minutes.value)
+    const status = roomStatus(events, minutes.value, { unusable: l.unusable })
     return {
       id: l.layer_id,
       mapped: !!l.room_code,
       roomCode: l.room_code,
       room: l.room,
+      unusable: !!l.unusable,
       label: l.label || shortRoomName(l.room?.name) || l.room_code || null,
       events,
       status,
@@ -168,10 +169,13 @@ const mapLayers = computed(() =>
   rooms.value.map((r) => ({
     id: r.id,
     interactive: r.mapped,
-    fill: r.status.free ? null : r.status.event.color,
+    fill: r.status.event ? r.status.event.color : null,
     freeSoon: r.status.free && r.status.soon,
+    unusable: !!r.status.unusable,
     label: r.mapped ? r.label : null,
-    sublabel: !r.status.free
+    sublabel: r.status.unusable
+      ? 'non utilizzabile'
+      : !r.status.free
       ? `occupata fino alle ${fmtTime(r.status.until)}`
       : !r.mapped
         ? 'libera'
@@ -180,14 +184,17 @@ const mapLayers = computed(() =>
           : 'libera per il resto della giornata',
     title: r.mapped
       ? `${r.label} — ${r.status.text}${r.status.event ? `: ${r.status.event.name}` : ''}`
-      : 'Aula libera',
+      : r.status.unusable
+        ? 'Aula non utilizzabile'
+        : 'Aula libera',
   })),
 )
 
 const selectedRoom = computed(() => rooms.value.find((r) => r.id === selectedId.value && r.mapped) || null)
 const counts = computed(() => {
   const free = listRooms.value.filter((r) => r.status.free).length
-  return { free, busy: listRooms.value.length - free }
+  const unusable = listRooms.value.filter((r) => r.status.unusable).length
+  return { free, unusable, busy: listRooms.value.length - free - unusable }
 })
 
 // Legenda: tutti i tipi di evento noti (anche se oggi non compaiono), con il loro colore
@@ -253,7 +260,7 @@ function selectMap(id) {
       <aside class="room-panel" :class="{ 'is-hidden-mobile': mobileTab !== 'list' }" aria-label="Elenco aule">
         <div class="room-panel-header">
           <span class="fw-semibold">{{ currentMap?.name || 'Aule' }}</span>
-          <span class="small fg-secondary">{{ counts.free }} libere · {{ counts.busy }} occupate</span>
+          <span class="small fg-secondary">{{ counts.free }} libere · {{ counts.busy }} occupate<template v-if="counts.unusable"> · {{ counts.unusable }} non utilizzabili</template></span>
         </div>
         <div class="room-panel-body">
           <RoomList :rooms="listRooms" :selected-id="selectedId" :hovered-id="hoveredId" @select="selectedId = $event" @hover="hoveredId = $event" />
@@ -281,12 +288,18 @@ function selectMap(id) {
           @select="selectedId = $event"
           @hover="hoveredId = $event"
         />
-        <div class="map-legend small">
-          <span><span class="status-dot is-free"></span> libera</span>
-          <span><span class="status-dot is-free is-soon"></span> libera per {{ FREE_SOON_MINUTES }} min o meno</span>
-          <span v-for="t in eventTypes" :key="t.name">
-            <span class="status-dot" :style="{ background: t.color }"></span> {{ t.name }}
-          </span>
+        <div class="map-legend-wrap">
+          <p class="map-legend-note small">
+            Le aule segnate come "non utilizzabili" possono essere usate solamente previa prenotazione.
+          </p>
+          <div class="map-legend small">
+            <span><span class="status-dot is-free"></span> libera</span>
+            <span><span class="status-dot is-free is-soon"></span> libera per {{ FREE_SOON_MINUTES }} min o meno</span>
+            <span><span class="status-dot is-unusable"></span> non utilizzabile</span>
+            <span v-for="t in eventTypes" :key="t.name">
+              <span class="status-dot" :style="{ background: t.color }"></span> {{ t.name }}
+            </span>
+          </div>
         </div>
       </section>
     </main>
