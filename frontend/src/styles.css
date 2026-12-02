@@ -632,19 +632,6 @@ body,
   color: #fff;
 }
 
-.dp-index {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 1.6em;
-  height: 1.6em;
-  border-radius: 50%;
-  background: var(--dp-accent);
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.9em;
-}
-
 .dp-floor {
   white-space: nowrap;
   font-size: 1.25em;
@@ -810,14 +797,36 @@ body,
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
+.dp-thumb {
+  justify-content: center; /* titoletto e mappa restano vicini, centrati nella cella */
+  gap: 0.6em;
+}
+
+/* titoletto della miniatura: "pillola" blu centrata sopra la mappa */
 .dp-thumb figcaption {
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
+  align-self: center;
+  padding: 0.2em 1em;
+  border: 1px solid var(--bs-primary-border);
+  border-radius: 999px;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-fg-emphasis);
   font-weight: 700;
   font-size: 0.85em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  white-space: nowrap;
+  margin-bottom: 2em; /* per separare il titoletto dalla mappa, che è centrata nella cella */
+}
+
+/* la mappa occupa solo l'altezza che le serve (in proporzione), così il titoletto le sta sopra */
+.dp-thumb .floor-map {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.dp-thumb .floor-map-canvas > svg {
+  height: auto;
+  max-height: 100%;
 }
 
 .dp-thumb .floor-map-canvas > svg {

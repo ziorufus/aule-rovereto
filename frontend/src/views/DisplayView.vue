@@ -291,7 +291,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       class="dp-panel"
     >
       <header class="dp-panel-header">
-        <span class="dp-index">{{ p.index }}</span>
         <span class="dp-floor">{{ p.name }}</span>
         <span class="dp-counts">
           <span>{{ plural(p.busy.length, 'occupata', 'occupate') }}</span> ·
@@ -351,7 +350,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       </div>
       <div class="dp-grid">
         <figure v-for="p in panels" :key="p.id" class="dp-thumb">
-          <figcaption><span class="dp-index">{{ p.index }}</span> {{ p.name }}</figcaption>
+          <figcaption>{{ p.name }}</figcaption>
           <FloorMap :svg-url="p.svgUrl" :layers="p.layers" :label-scale="3" :label-max-lines="4" />
         </figure>
       </div>
