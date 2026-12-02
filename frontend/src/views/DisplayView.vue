@@ -99,13 +99,13 @@ const floors = computed(() =>
         id: l.layer_id,
         mapped: !!l.room_code,
         label: l.label || shortRoomName(l.room?.name) || l.room_code || l.layer_id,
-        status: roomStatus(evs, minutes.value),
+        status: roomStatus(evs, minutes.value, { unusable: l.unusable }),
       }
     })
     // più livelli possono puntare alla stessa aula: in tabella compare una volta sola
     const seen = new Set()
     const busy = rooms
-      .filter((r) => r.mapped && !r.status.free && !seen.has(r.label) && seen.add(r.label))
+      .filter((r) => r.mapped && r.status.event && !seen.has(r.label) && seen.add(r.label))
       .map((r) => {
         const e = r.status.event
         return {
@@ -127,11 +127,13 @@ const floors = computed(() =>
       svgUrl: m.svg_url,
       busy,
       freeCount: mapped.filter((r) => r.status.free).length,
+      unusableCount: mapped.filter((r) => r.status.unusable).length,
       layers: rooms.map((r) => ({
         id: r.id,
         interactive: false,
-        fill: r.status.free ? null : r.status.event.color,
+        fill: r.status.event ? r.status.event.color : null,
         freeSoon: r.status.free && r.status.soon,
+        unusable: !!r.status.unusable,
         label: r.mapped ? r.label : null,
         sublabel: null,
         title: r.label,
@@ -148,6 +150,8 @@ const SLOTS = [
   { side: 'right', row: 2 },
 ]
 const panels = computed(() => floors.value.map((f, i) => ({ ...f, ...SLOTS[i], index: i + 1 })))
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
 const clock = computed(() => fmtTime(Math.min(minutes.value, 24 * 60 - 1)))
 const dateLabel = computed(() => {
@@ -193,7 +197,11 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       <header class="dp-panel-header">
         <span class="dp-index">{{ p.index }}</span>
         <span class="dp-floor">{{ p.name }}</span>
-        <span class="dp-counts">{{ p.busy.length }} occupate · {{ p.freeCount }} libere</span>
+        <span class="dp-counts">
+          <span>{{ plural(p.busy.length, 'occupata', 'occupate') }}</span> ·
+          <span>{{ plural(p.freeCount, 'libera', 'libere') }}</span>
+          <template v-if="p.unusableCount"> · <span>{{ plural(p.unusableCount, 'non utilizzabile', 'non utilizzabili') }}</span></template>
+        </span>
       </header>
       <div class="dp-body">
         <table v-if="p.busy.length" class="dp-table">

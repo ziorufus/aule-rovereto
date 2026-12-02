@@ -628,6 +628,7 @@ body,
 }
 
 .dp-floor {
+  white-space: nowrap;
   font-size: 1.25em;
   font-weight: 700;
   text-transform: uppercase;
@@ -636,8 +637,13 @@ body,
 
 .dp-counts {
   margin-left: auto;
-  font-size: 0.85em;
+  font-size: 0.8em;
+  line-height: 1.25;
+  text-align: right;
   opacity: 0.8;
+}
+
+.dp-counts > span {
   white-space: nowrap;
 }
 
