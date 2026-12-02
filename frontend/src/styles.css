@@ -571,7 +571,7 @@ body,
   overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: var(--dp-gap);
   padding: var(--dp-gap);
   font-size: 1.9vh; /* ~20px su 1080p: tutto scala con l'altezza dello schermo */
@@ -589,13 +589,21 @@ body,
   text-align: center;
 }
 
+.dp-col {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dp-gap);
+  min-height: 0;
+  overflow: hidden;
+}
+
 .dp-left { grid-column: 1; }
 .dp-right { grid-column: 3; }
-.dp-row-1 { grid-row: 1; }
-.dp-row-2 { grid-row: 2; }
 
 .dp-panel {
   --dp-scale: 1;
+  flex: none; /* altezza impostata da fitColumns() */
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -739,13 +747,14 @@ body,
   display: grid;
   place-items: center;
   height: 100%;
+  padding: 1em;
   color: #59616b;
   font-size: 1.1em;
 }
 
 .dp-center {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;

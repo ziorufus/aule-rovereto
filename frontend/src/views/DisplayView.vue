@@ -106,6 +106,7 @@ const floors = computed(() =>
       return {
         id: l.layer_id,
         mapped: !!l.room_code,
+        roomCode: l.room_code,
         label: l.label || shortRoomName(l.room?.name) || l.room_code || l.layer_id,
         status: roomStatus(evs, minutes.value, { unusable: l.unusable }),
         upcoming: evs.filter((e) => {
@@ -117,7 +118,7 @@ const floors = computed(() =>
     // più livelli possono puntare alla stessa aula: in tabella compare una volta sola
     const seen = new Set()
     const busy = rooms
-      .filter((r) => r.mapped && r.status.event && !seen.has(r.label) && seen.add(r.label))
+      .filter((r) => r.mapped && r.status.event && !seen.has(r.roomCode) && seen.add(r.roomCode))
       .map((r) => {
         const e = r.status.event
         return {
@@ -135,7 +136,7 @@ const floors = computed(() =>
     // prenotazioni che iniziano entro UPCOMING_MINUTES (anche in aule ora occupate), in ordine di inizio
     const seenNext = new Set()
     const upcoming = rooms
-      .filter((r) => r.mapped && !seenNext.has(r.label) && seenNext.add(r.label))
+      .filter((r) => r.mapped && !seenNext.has(r.roomCode) && seenNext.add(r.roomCode))
       .flatMap((r) =>
         r.upcoming.map((e) => ({
           id: `${r.id}-${e.start}`,
@@ -189,40 +190,76 @@ const dateLabel = computed(() => {
   return s.charAt(0).toUpperCase() + s.slice(1)
 })
 
-// --- Adattamento del testo: se una tabella non ci sta, si riduce il carattere ------------
-const panelEls = ref([])
-async function fitPanels() {
-  await nextTick()
-  for (const el of panelEls.value) {
-    const body = el?.querySelector('.dp-body')
-    if (!body) continue
-    let scale = 1
-    el.style.setProperty('--dp-scale', scale)
-    while (body.scrollHeight > body.clientHeight + 1 && scale > MIN_SCALE) {
-      scale = Math.max(MIN_SCALE, scale - 0.05)
-      el.style.setProperty('--dp-scale', scale)
-    }
+// --- Altezze delle tabelle e adattamento del testo ----------------------------------------
+// In ogni colonna laterale le due tabelle si dividono l'altezza in base al contenuto:
+// - se ci stanno entrambe, lo spazio in più si divide a metà;
+// - altrimenti la più corta, se sta in mezza colonna, prende solo l'altezza che le serve
+//   e il resto va all'altra; se sono lunghe tutte e due, l'altezza è proporzionale al contenuto.
+// Se una tabella ancora non ci sta, se ne riduce il carattere (fino a MIN_SCALE).
+const root = ref(null)
+
+function fitText(panel) {
+  const body = panel.querySelector('.dp-body')
+  let scale = 1
+  panel.style.setProperty('--dp-scale', scale)
+  while (body.scrollHeight > body.clientHeight + 1 && scale > MIN_SCALE) {
+    scale = Math.max(MIN_SCALE, scale - 0.05)
+    panel.style.setProperty('--dp-scale', scale)
   }
 }
-watch(panels, fitPanels, { deep: true })
-const onResize = () => fitPanels()
+
+async function fitColumns() {
+  await nextTick()
+  for (const col of root.value?.querySelectorAll('.dp-col') || []) {
+    const panels = [...col.querySelectorAll(':scope > .dp-panel')]
+    if (!panels.length) continue
+    // altezza naturale (carattere pieno, nessun vincolo)
+    for (const p of panels) {
+      p.style.setProperty('--dp-scale', 1)
+      p.style.height = 'auto'
+    }
+    const natural = panels.map((p) => p.scrollHeight)
+    const gap = parseFloat(getComputedStyle(col).rowGap) || 0
+    const avail = col.clientHeight - gap * (panels.length - 1)
+    let heights
+    if (panels.length === 1) heights = [avail]
+    else {
+      const [a, b] = natural
+      if (a + b <= avail) {
+        const extra = (avail - a - b) / 2
+        heights = [a + extra, b + extra]
+      } else if (Math.min(a, b) <= avail / 2) {
+        heights = a <= b ? [a, avail - a] : [avail - b, b]
+      } else {
+        const ha = (avail * a) / (a + b)
+        heights = [ha, avail - ha]
+      }
+    }
+    panels.forEach((p, i) => {
+      p.style.height = `${Math.floor(heights[i])}px`
+      fitText(p)
+    })
+  }
+}
+watch(panels, fitColumns, { deep: true })
+const onResize = () => fitColumns()
 onMounted(() => {
   window.addEventListener('resize', onResize)
-  document.fonts?.ready.then(fitPanels)
+  document.fonts?.ready.then(fitColumns)
 })
 onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 </script>
 
 <template>
-  <div class="display">
+  <div ref="root" class="display">
     <div v-if="error" class="dp-error">{{ error }}</div>
 
+    <!-- colonne laterali: le due tabelle si dividono l'altezza in base al contenuto (vedi fitColumns) -->
+    <div v-for="side in ['left', 'right']" :key="side" class="dp-col" :class="`dp-${side}`">
     <section
-      v-for="p in panels"
+      v-for="p in panels.filter((x) => x.side === side)"
       :key="p.id"
-      ref="panelEls"
       class="dp-panel"
-      :class="`dp-${p.side} dp-row-${p.row}`"
     >
       <header class="dp-panel-header">
         <span class="dp-index">{{ p.index }}</span>
@@ -276,6 +313,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
         <div v-else class="dp-empty">Tutte le aule sono libere per la prossima ora</div>
       </div>
     </section>
+    </div>
 
     <div class="dp-center">
       <div class="dp-clock">
