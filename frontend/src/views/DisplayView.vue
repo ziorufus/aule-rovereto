@@ -7,7 +7,9 @@
  *   ├──────────┼─────┼─────┼──────────┤
  *   │ mappa 3  │  3  │  4  │ mappa 4  │
  *   └──────────┴─────┴─────┴──────────┘
- * Segue sempre l'ora attuale; per prova si possono passare ?date=YYYY-MM-DD&time=HH:MM.
+ * Segue sempre l'ora attuale. Per simulare un momento preciso (che resta fisso):
+ *   ?datetime=2026-12-02T11:00   (oppure con spazio o "_" al posto di "T")
+ *   ?date=2026-12-02&time=11:00  (anche uno solo dei due)
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -18,11 +20,17 @@ import { fmtTime, formatDateLong, isValidIso, roomStatus, shortRoomName, toMinut
 const TICK_MS = 15_000 // aggiornamento dell'ora
 const EVENTS_RELOAD_MS = 5 * 60_000 // ricarica delle prenotazioni
 const MAPS_RELOAD_MS = 60 * 60_000 // ricarica delle mappe (modifiche dall'admin)
+const UPCOMING_MINUTES = 60 // prenotazioni "in arrivo": iniziano entro quest'intervallo (in giallo)
 const MIN_SCALE = 0.55 // riduzione massima del testo di una tabella troppo piena
 
 const route = useRoute()
-const fixedDate = isValidIso(route.query.date) ? route.query.date : null
-const fixedTime = /^\d{2}:\d{2}$/.test(route.query.time || '') ? toMinutes(route.query.time) : null
+const parseTime = (s) => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(s || '')
+  return m && +m[1] <= 24 && +m[2] < 60 ? Math.min(24 * 60, +m[1] * 60 + +m[2]) : null
+}
+const dt = /^(\d{4}-\d{2}-\d{2})[T _](\d{1,2}:\d{2})$/.exec(String(route.query.datetime || '').trim())
+const fixedDate = dt && isValidIso(dt[1]) ? dt[1] : isValidIso(route.query.date) ? route.query.date : null
+const fixedTime = dt ? parseTime(dt[2]) : parseTime(route.query.time)
 
 const realNow = () => {
   const d = new Date()
@@ -100,6 +108,10 @@ const floors = computed(() =>
         mapped: !!l.room_code,
         label: l.label || shortRoomName(l.room?.name) || l.room_code || l.layer_id,
         status: roomStatus(evs, minutes.value, { unusable: l.unusable }),
+        upcoming: evs.filter((e) => {
+          const d = toMinutes(e.start) - minutes.value
+          return d > 0 && d <= UPCOMING_MINUTES
+        }),
       }
     })
     // più livelli possono puntare alla stessa aula: in tabella compare una volta sola
@@ -120,19 +132,37 @@ const floors = computed(() =>
         }
       })
       .sort((a, b) => a.label.localeCompare(b.label, 'it', { numeric: true, sensitivity: 'base' }))
+    // prenotazioni che iniziano entro UPCOMING_MINUTES (anche in aule ora occupate), in ordine di inizio
+    const seenNext = new Set()
+    const upcoming = rooms
+      .filter((r) => r.mapped && !seenNext.has(r.label) && seenNext.add(r.label))
+      .flatMap((r) =>
+        r.upcoming.map((e) => ({
+          id: `${r.id}-${e.start}`,
+          label: r.label,
+          color: e.color,
+          name: e.name,
+          teachers: e.teachers,
+          start: e.start,
+          until: e.end,
+          inMinutes: toMinutes(e.start) - minutes.value,
+        })),
+      )
+      .sort((a, b) => a.inMinutes - b.inMinutes || a.label.localeCompare(b.label, 'it', { numeric: true }))
     const mapped = rooms.filter((r) => r.mapped)
     return {
       id: m.id,
       name: m.name,
       svgUrl: m.svg_url,
       busy,
+      upcoming,
       freeCount: mapped.filter((r) => r.status.free).length,
       unusableCount: mapped.filter((r) => r.status.unusable).length,
       layers: rooms.map((r) => ({
         id: r.id,
         interactive: false,
         fill: r.status.event ? r.status.event.color : null,
-        freeSoon: r.status.free && r.status.soon,
+        freeSoon: r.status.free && r.upcoming.length > 0, // libera ora, ma occupata entro l'ora
         unusable: !!r.status.unusable,
         label: r.mapped ? r.label : null,
         sublabel: null,
@@ -204,12 +234,33 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
         </span>
       </header>
       <div class="dp-body">
-        <table v-if="p.busy.length" class="dp-table">
+        <table v-if="p.busy.length || p.upcoming.length" class="dp-table">
           <tbody>
             <tr v-for="r in p.busy" :key="r.id">
               <td class="dp-room">
-                <span class="dp-swatch" :style="{ background: r.color }"></span>
-                <span>{{ r.label }}</span>
+                <div class="dp-room-inner">
+                  <span class="dp-swatch" :style="{ background: r.color }"></span>
+                  <div>{{ r.label }}</div>
+                </div>
+              </td>
+              <td class="dp-event">
+                <div class="dp-name">{{ r.name }}</div>
+                <div v-if="r.teachers" class="dp-teachers">{{ r.teachers }}</div>
+              </td>
+              <td class="dp-time">
+                <div>{{ r.start }}</div>
+                <div>{{ r.until }}</div>
+              </td>
+            </tr>
+            <tr v-for="r in p.upcoming" :key="r.id" class="dp-upcoming">
+              <td class="dp-room">
+                <div class="dp-room-inner">
+                  <span class="dp-swatch" :style="{ background: r.color }"></span>
+                  <div>
+                    {{ r.label }}
+                    <div class="dp-in">tra {{ r.inMinutes }} min</div>
+                  </div>
+                </div>
               </td>
               <td class="dp-event">
                 <div class="dp-name">{{ r.name }}</div>
@@ -222,7 +273,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             </tr>
           </tbody>
         </table>
-        <div v-else class="dp-empty">Tutte le aule sono libere</div>
+        <div v-else class="dp-empty">Tutte le aule sono libere per la prossima ora</div>
       </div>
     </section>
 
