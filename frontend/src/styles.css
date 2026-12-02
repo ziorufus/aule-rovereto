@@ -827,3 +827,12 @@ body,
 .display .floor-map .room-layer :is(rect, polygon, path, circle, ellipse, polyline, line) {
   stroke-width: 1px;
 }
+
+/* nomi degli eventi nell'elenco: al massimo due righe */
+.room-list-events {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}

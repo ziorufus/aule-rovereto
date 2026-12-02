@@ -36,7 +36,7 @@ const emit = defineEmits(['select', 'hover'])
             <span :class="r.status.free ? 'status-free' : 'status-busy'">{{ r.status.free ? 'Libera' : 'Occupata' }}</span>
             · {{ r.status.text.replace(/^(Libera|Occupata) /, '') }}
           </span>
-          <span v-if="r.status.event" class="d-block small text-truncate">{{ r.status.event.name }}</span>
+          <span v-if="r.status.event" class="d-block small room-list-events" :title="r.status.names">{{ r.status.names }}</span>
         </span>
       </button>
     </li>
