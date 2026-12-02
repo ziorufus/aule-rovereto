@@ -18,11 +18,12 @@ DEFAULT_EVENT_COLOR = "#C5FFB1"
 # - chiusura_type: chiusure per festività, es. "Festività: Immacolata concezione" (tutte le aule, 00:00–24:00)
 LEGEND_HIDDEN_TYPES = {
     "chiusura_type",
+    "Aula occupata"
 }
 
 # I pastelli di EasyAcademy sono molto chiari: li scuriamo un po' in uscita (nel DB restano originali).
 # Luminosità HLS ridotta di SHADE_DARKEN, saturazione moltiplicata per SHADE_SATURATION.
-SHADE_DARKEN = 0.10
+SHADE_DARKEN = 0.20
 SHADE_SATURATION = 0.70
 
 
