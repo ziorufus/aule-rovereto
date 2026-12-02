@@ -650,6 +650,7 @@ body,
 .dp-table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed; /* larghezze fisse: serve all'ellipsis di evento e docenti */
 }
 
 .dp-table td {
@@ -690,6 +691,14 @@ body,
 
 .dp-name {
   font-weight: 500;
+}
+
+/* evento e docenti su una sola riga, con "…" se non ci stanno */
+.dp-name,
+.dp-teachers {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dp-teachers {
