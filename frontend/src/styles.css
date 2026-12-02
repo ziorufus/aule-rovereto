@@ -640,18 +640,6 @@ body,
   letter-spacing: 0.04em;
 }
 
-.dp-counts {
-  margin-left: auto;
-  font-size: 0.8em;
-  line-height: 1.25;
-  text-align: right;
-  opacity: 0.8;
-}
-
-.dp-counts > span {
-  white-space: nowrap;
-}
-
 .dp-body {
   flex: 1;
   min-height: 0;

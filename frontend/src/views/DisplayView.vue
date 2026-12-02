@@ -178,15 +178,12 @@ const floors = computed(() =>
         })),
       )
       .sort((a, b) => a.inMinutes - b.inMinutes || a.label.localeCompare(b.label, 'it', { numeric: true }))
-    const mapped = rooms.filter((r) => r.mapped)
     return {
       id: m.id,
       name: m.name,
       svgUrl: m.svg_url,
       busy,
       upcoming,
-      freeCount: mapped.filter((r) => r.status.free).length,
-      unusableCount: mapped.filter((r) => r.status.unusable).length,
       layers: rooms.map((r) => ({
         id: r.id,
         interactive: false,
@@ -209,8 +206,6 @@ const SLOTS = [
   { side: 'right', row: 2 },
 ]
 const panels = computed(() => floors.value.map((f, i) => ({ ...f, ...SLOTS[i], index: i + 1 })))
-
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
 const clock = computed(() => fmtTime(Math.min(minutes.value, 24 * 60 - 1)))
 const dateLabel = computed(() => {
@@ -292,11 +287,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
     >
       <header class="dp-panel-header">
         <span class="dp-floor">{{ p.name }}</span>
-        <span class="dp-counts">
-          <span>{{ plural(p.busy.length, 'occupata', 'occupate') }}</span> ·
-          <span>{{ plural(p.freeCount, 'libera', 'libere') }}</span>
-          <template v-if="p.unusableCount"> · <span>{{ plural(p.unusableCount, 'non utilizzabile', 'non utilizzabili') }}</span></template>
-        </span>
       </header>
       <div class="dp-body">
         <table v-if="p.busy.length || p.upcoming.length" class="dp-table">
