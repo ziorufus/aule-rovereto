@@ -183,7 +183,7 @@ const mapLayers = computed(() =>
           ? `libera fino alle ${r.status.next.start}`
           : 'libera per il resto della giornata',
     title: r.mapped
-      ? `${r.label} — ${r.status.text}${r.status.event ? `: ${r.status.event.name}` : ''}`
+      ? `${r.label} — ${r.status.text}${r.status.event ? `: ${r.status.names}` : ''}`
       : r.status.unusable
         ? 'Aula non utilizzabile'
         : 'Aula libera',

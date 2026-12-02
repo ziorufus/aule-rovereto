@@ -88,6 +88,8 @@ class LayerMapping(Base):
     layer_id: Mapped[str] = mapped_column(String(200))
     room_code: Mapped[str | None] = mapped_column(String(100))
     label: Mapped[str | None] = mapped_column(String(100))  # etichetta breve sulla mappa
+    # Nome breve usato solo nelle miniature del display all'ingresso (facoltativo, per i nomi lunghi)
+    display_label: Mapped[str | None] = mapped_column(String(50))
     # Aula non utilizzabile: quando non è prenotata appare "non utilizzabile" (righine rosse) anziché libera
     unusable: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
 
