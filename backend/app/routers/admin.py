@@ -107,8 +107,9 @@ def set_layers(map_id: int, items: list[LayerMappingIn], db: Session = Depends(g
             raise HTTPException(422, f"Livello '{item.layer_id}' non presente nell'SVG")
         room_code = item.room_code or None
         label = (item.label or "").strip() or None
+        display_label = (item.display_label or "").strip()[:50] or None
         lm = existing.get(item.layer_id)
-        if room_code is None and label is None and not item.unusable:
+        if room_code is None and label is None and display_label is None and not item.unusable:
             if lm:
                 m.mappings.remove(lm)
             continue
@@ -117,6 +118,7 @@ def set_layers(map_id: int, items: list[LayerMappingIn], db: Session = Depends(g
             m.mappings.append(lm)
         lm.room_code = room_code
         lm.label = label
+        lm.display_label = display_label
         lm.unusable = item.unusable
     db.commit()
     return _out(db, m)

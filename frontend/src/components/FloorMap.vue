@@ -16,6 +16,9 @@ const props = defineProps({
   active: { type: Boolean, default: true },
   // moltiplica la dimensione di base delle etichette (le etichette restano comunque dentro l'aula)
   labelScale: { type: Number, default: 1 },
+  // righe massime per il nome dell'aula: si sceglie il numero di righe (fino a questo) con il carattere
+  // più grande, andando a capo solo tra parole intere
+  labelMaxLines: { type: Number, default: 2 },
 })
 const emit = defineEmits(['select', 'hover'])
 
@@ -153,18 +156,69 @@ function shapesBBox(g) {
   return x2 > x1 && y2 > y1 ? { x: x1, y: y1, width: x2 - x1, height: y2 - y1 } : null
 }
 
-/** Divide un testo in due righe il più possibile bilanciate. */
-function splitTwoLines(text) {
-  const words = text.split(/\s+/)
-  if (words.length < 2) return [text]
+/**
+ * Divide le parole in `k` righe minimizzando la riga più larga.
+ * `widths`: larghezza di ogni parola, `space`: larghezza dello spazio. Restituisce { lines, width }.
+ */
+function splitLines(words, widths, space, k) {
+  const n = words.length
+  if (k >= n) return { lines: [...words], width: Math.max(...widths) }
+  const lineW = (i, j) => widths.slice(i, j).reduce((a, b) => a + b, 0) + space * (j - i - 1)
   let best = null
-  for (let i = 1; i < words.length; i++) {
-    const a = words.slice(0, i).join(' ')
-    const b = words.slice(i).join(' ')
-    const score = Math.max(a.length, b.length)
-    if (!best || score < best.score) best = { score, lines: [a, b] }
+  // tutte le combinazioni di k-1 punti di taglio (le etichette hanno poche parole)
+  const cut = (from, left, cuts) => {
+    if (left === 0) {
+      const bounds = [0, ...cuts, n]
+      const width = Math.max(...bounds.slice(1).map((b, i) => lineW(bounds[i], b)))
+      if (!best || width < best.width) best = { bounds, width }
+      return
+    }
+    for (let c = from; c <= n - left; c++) cut(c + 1, left - 1, [...cuts, c])
   }
-  return best.lines
+  cut(1, k - 1, [])
+  return { lines: best.bounds.slice(1).map((b, i) => words.slice(best.bounds[i], b).join(' ')), width: best.width }
+}
+
+/**
+ * Sceglie la disposizione dell'etichetta con il carattere più grande:
+ * titolo su 1..labelMaxLines righe, sottotitolo su 1..2 righe. A parità (entro il 5%) meno righe.
+ */
+function layoutLabel(g, box, base, title, sub) {
+  const measure = (text, weight) => {
+    const t = makeText(0, 0, base, weight, text)
+    g.appendChild(t)
+    const w = t.getComputedTextLength()
+    t.remove()
+    return w
+  }
+  const prepare = (text, weight) => {
+    const words = text.split(/\s+/).filter(Boolean)
+    return { words, widths: words.map((w) => measure(w, weight)), space: measure('a a', weight) - measure('aa', weight) }
+  }
+  const subK = title ? 0.8 : 1
+  const T = title ? prepare(title, 700) : null
+  const S = sub ? prepare(sub, 500) : null
+  const range = (n) => Array.from({ length: n }, (_, i) => i + 1)
+  const maxW = box.width * 0.88
+  const maxH = box.height * 0.9
+
+  const options = []
+  for (const tk of T ? range(Math.min(props.labelMaxLines, T.words.length)) : [0])
+    for (const sk of S ? range(Math.min(2, S.words.length)) : [0]) {
+      const t = T ? splitLines(T.words, T.widths, T.space, tk) : { lines: [], width: 0 }
+      const u = S ? splitLines(S.words, S.widths, S.space, sk) : { lines: [], width: 0 }
+      const widest = Math.max(t.width, u.width * subK) // a dimensione `base`
+      const height = (t.lines.length + u.lines.length * subK) * base * 1.2
+      options.push({
+        lines: [
+          ...t.lines.map((text) => ({ text, weight: 700, k: 1 })),
+          ...u.lines.map((text) => ({ text, weight: 500, k: subK })),
+        ],
+        size: base * Math.min(1, maxW / widest, maxH / height),
+      })
+    }
+  const top = Math.max(...options.map((o) => o.size))
+  return options.filter((o) => o.size >= top * 0.95).sort((a, b) => a.lines.length - b.lines.length)[0]
 }
 
 function drawLabels() {
@@ -185,33 +239,8 @@ function drawLabels() {
     const box = shapesBBox(g)
     if (!box) continue
 
-    const maxW = box.width * 0.88
-    const measure = (text, weight) => {
-      const t = makeText(0, 0, base, weight, text)
-      g.appendChild(t)
-      const w = t.getComputedTextLength()
-      t.remove()
-      return w
-    }
-
-    // titolo e sottotitolo vanno su due righe ciascuno se non stanno nella larghezza dell'aula
-    const subK = title ? 0.8 : 1
-    let titleLines = title ? [title] : []
-    if (title && measure(title, 700) > maxW) titleLines = splitTwoLines(title)
-    let subLines = sub ? [sub] : []
-    if (sub && measure(sub, 500) * subK > maxW) subLines = splitTwoLines(sub)
-    const lines = [
-      ...titleLines.map((text) => ({ text, weight: 700, k: 1 })),
-      ...subLines.map((text) => ({ text, weight: 500, k: subK })),
-    ]
-
-    let size = base
-    const widest = Math.max(...lines.map((l) => measure(l.text, l.weight) * l.k))
-    if (widest > maxW) size *= maxW / widest
+    const { lines, size } = layoutLabel(g, box, base, title, sub)
     const lineH = (l) => l.k * size * 1.2
-    const total = lines.reduce((acc, l) => acc + lineH(l), 0)
-    if (total > box.height * 0.9) size *= (box.height * 0.9) / total
-
     let y = box.y + box.height / 2 - lines.reduce((acc, l) => acc + lineH(l), 0) / 2
     const cx = box.x + box.width / 2
     for (const l of lines) {

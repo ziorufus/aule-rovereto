@@ -135,6 +135,7 @@ const floors = computed(() =>
         mapped: !!l.room_code,
         roomCode: l.room_code,
         label: l.label || shortRoomName(l.room?.name) || l.room_code || l.layer_id,
+        displayLabel: l.display_label || null, // nome breve, solo per le miniature
         status: roomStatus(evs, minutes.value, { unusable: l.unusable }),
         upcoming: evs.filter((e) => {
           const d = toMinutes(e.start) - minutes.value
@@ -192,7 +193,7 @@ const floors = computed(() =>
         fill: r.status.event ? r.status.event.color : null,
         freeSoon: r.status.free && r.upcoming.length > 0, // libera ora, ma occupata entro l'ora
         unusable: !!r.status.unusable,
-        label: r.mapped ? r.label : null,
+        label: r.mapped ? r.displayLabel || r.label : null,
         sublabel: null,
         title: r.label,
       })),
@@ -351,7 +352,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       <div class="dp-grid">
         <figure v-for="p in panels" :key="p.id" class="dp-thumb">
           <figcaption><span class="dp-index">{{ p.index }}</span> {{ p.name }}</figcaption>
-          <FloorMap :svg-url="p.svgUrl" :layers="p.layers" :label-scale="3" />
+          <FloorMap :svg-url="p.svgUrl" :layers="p.layers" :label-scale="3" :label-max-lines="4" />
         </figure>
       </div>
     </div>

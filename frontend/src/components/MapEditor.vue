@@ -19,7 +19,7 @@ const hoveredId = ref(null)
 const selectedId = ref(null)
 
 const toRows = (m) =>
-  m.layers.map((l) => ({ layer_id: l.layer_id, room_code: l.room_code || '', label: l.label || '', unusable: !!l.unusable }))
+  m.layers.map((l) => ({ layer_id: l.layer_id, room_code: l.room_code || '', label: l.label || '', display_label: l.display_label || '', unusable: !!l.unusable }))
 watch(() => props.map, (m) => (rows.value = toRows(m)), { immediate: true })
 
 const roomsByCode = computed(() => new Map(props.rooms.map((r) => [r.code, r])))
@@ -63,6 +63,7 @@ async function save() {
       layer_id: r.layer_id,
       room_code: r.room_code || null,
       label: r.label || null,
+      display_label: r.display_label || null,
       unusable: r.unusable,
     }))
     emit('saved', await api.put(`/api/admin/maps/${props.map.id}/layers`, payload))
@@ -81,15 +82,17 @@ async function save() {
       <p class="small fg-secondary mb-2">
         {{ mappedCount }} livelli associati su {{ rows.length }}. Le aule non associate risultano sempre libere;
         l'etichetta è facoltativa (di default è il nome dell'aula). Un'aula "non utilizzabile" quando non è
-        prenotata appare a righine rosse anziché libera.
+        prenotata appare a righine rosse anziché libera. Il "nome display" (nome breve) è facoltativo e compare solo nelle
+        miniature di <code>/display</code>: serve per le aule con nomi lunghi che lì non si leggono.
       </p>
       <table class="table table-sm align-middle mb-0">
         <thead>
           <tr>
             <th scope="col">Livello SVG</th>
             <th scope="col">Aula (API)</th>
-            <th scope="col">Etichetta sulla mappa</th>
-            <th scope="col" class="text-center">Non utilizzabile</th>
+            <th scope="col">Etichetta</th>
+            <th scope="col" title="Nome breve, solo per le miniature di /display">Nome display</th>
+            <th scope="col" class="text-center">Non utilizz.</th>
           </tr>
         </thead>
         <tbody>
@@ -124,6 +127,17 @@ async function save() {
                 class="form-control form-control-sm"
                 :placeholder="shortRoomName(roomsByCode.get(r.room_code)?.name) || 'Etichetta'"
                 :aria-label="`Etichetta per il livello ${r.layer_id}`"
+                @focus="selectedId = r.layer_id"
+              />
+            </td>
+            <td>
+              <input
+                v-model.trim="r.display_label"
+                type="text"
+                maxlength="50"
+                class="form-control form-control-sm display-label-input"
+                placeholder="—"
+                :aria-label="`Nome breve per il display del livello ${r.layer_id}`"
                 @focus="selectedId = r.layer_id"
               />
             </td>

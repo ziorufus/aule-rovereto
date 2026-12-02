@@ -530,11 +530,15 @@ body,
 }
 
 .map-editor-table select {
-  min-width: 14rem;
+  min-width: 12rem;
 }
 
 .map-editor-table input {
-  min-width: 9rem;
+  min-width: 8rem;
+}
+
+.map-editor-table input.display-label-input {
+  min-width: 6rem;
 }
 
 .map-editor-preview {

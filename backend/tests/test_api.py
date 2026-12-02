@@ -81,6 +81,15 @@ def test_full_flow(admin):
     r = admin.put(f"/api/admin/maps/{m1['id']}/layers", json=[{"layer_id": "aula-11", "room_code": "E0705/A11 I"}])
     assert {l["layer_id"]: l for l in r.json()["layers"]}["aula-11"]["unusable"] is False
 
+    # nome breve per il display: facoltativo, ripulito dagli spazi, esposto nell'API pubblica
+    r = admin.put(f"/api/admin/maps/{m1['id']}/layers",
+                  json=[{"layer_id": "aula-11", "room_code": "E0705/A11 I", "display_label": "  A11 "}])
+    assert {l["layer_id"]: l for l in r.json()["layers"]}["aula-11"]["display_label"] == "A11"
+    pub = {l["layer_id"]: l for m in admin.get("/api/maps").json() for l in m["layers"]}
+    assert pub["aula-11"]["display_label"] == "A11" and pub["magna"]["display_label"] is None
+    r = admin.put(f"/api/admin/maps/{m1['id']}/layers", json=[{"layer_id": "aula-11", "room_code": "E0705/A11 I"}])
+    assert {l["layer_id"]: l for l in r.json()["layers"]}["aula-11"]["display_label"] is None
+
     ev = admin.get("/api/events", params={"date": "2026-12-01"}).json()
     assert ev["synced_at"] is not None
     assert {(e["room_code"], e["start"]) for e in ev["events"]} == {

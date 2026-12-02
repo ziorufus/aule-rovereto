@@ -95,6 +95,7 @@ Variabili facoltative (`frontend/.env`):
 - Ai lati ci sono le aule occupate di ciascun piano, ognuna con evento, docenti e orario: a sinistra le mappe 1 e 3, a destra le 2 e 4.
 - Sotto le aule occupate, evidenziate in giallo, ci sono le prenotazioni che iniziano entro un'ora (`UPCOMING_MINUTES` in `DisplayView.vue`).
 - Nelle miniature, un'aula libera che verrà occupata entro l'ora ha le righine gialle.
+- Per le aule con nomi lunghi, che nelle miniature non si leggono, nell'admin si può impostare un **nome display**: un nome breve facoltativo, usato solo nelle miniature. Le tabelle mostrano sempre il nome completo.
 - La pagina segue l'ora attuale: l'orologio avanza ogni 15 secondi e a mezzanotte si passa al giorno dopo.
 - Le prenotazioni si ricaricano ogni 60 secondi (`REFRESH_SECONDS`, oppure `?refresh=SECONDI`, minimo 10) e le mappe ogni ora.
 - Una richiesta parte solo quando la precedente è finita. Se fallisce, o non risponde entro 20 secondi, si tengono i dati che ci sono e si riprova al giro dopo. Dopo 3 fallimenti di fila compare in basso un avviso discreto ("Dati non aggiornati dalle …"), che sparisce alla prima risposta buona.
