@@ -598,6 +598,12 @@ body,
   overflow: hidden;
 }
 
+.dp-stale {
+  background: #fff6c7;
+  color: #7a5c00;
+  font-size: 0.8em;
+}
+
 .dp-left { grid-column: 1; }
 .dp-right { grid-column: 3; }
 

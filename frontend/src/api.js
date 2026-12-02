@@ -5,8 +5,9 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method, url, body) {
+async function request(method, url, body, { timeout } = {}) {
   const opts = { method, credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } }
+  if (timeout) opts.signal = AbortSignal.timeout(timeout)
   if (body instanceof FormData) opts.body = body
   else if (body !== undefined) {
     opts.body = JSON.stringify(body)
@@ -30,7 +31,7 @@ async function request(method, url, body) {
 }
 
 export const api = {
-  get: (url) => request('GET', url),
+  get: (url, options) => request('GET', url, undefined, options),
   post: (url, body) => request('POST', url, body),
   put: (url, body) => request('PUT', url, body),
   patch: (url, body) => request('PATCH', url, body),

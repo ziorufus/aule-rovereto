@@ -7,7 +7,7 @@
  *   ├──────────┼─────┼─────┼──────────┤
  *   │ mappa 3  │  3  │  4  │ mappa 4  │
  *   └──────────┴─────┴─────┴──────────┘
- * Segue sempre l'ora attuale. Per simulare un momento preciso (che resta fisso):
+ * Segue l'ora attuale (orologio ogni 15 s, prenotazioni ogni REFRESH_SECONDS). Per simulare un momento preciso (che resta fisso):
  *   ?datetime=2026-12-02T11:00   (oppure con spazio o "_" al posto di "T")
  *   ?date=2026-12-02&time=11:00  (anche uno solo dei due)
  */
@@ -17,9 +17,13 @@ import { api } from '../api.js'
 import FloorMap from '../components/FloorMap.vue'
 import { fmtTime, formatDateLong, isValidIso, roomStatus, shortRoomName, toMinutes, todayIso } from '../time.js'
 
-const TICK_MS = 15_000 // aggiornamento dell'ora
-const EVENTS_RELOAD_MS = 5 * 60_000 // ricarica delle prenotazioni
+const TICK_MS = 15_000 // avanzamento dell'orologio
+// Ogni quanti secondi si interroga /api/events (sovrascrivibile con ?refresh=SECONDI, minimo 10).
+// Il backend aggiorna i dati da EasyAcademy ogni QUERY_INTERVAL minuti: scendere molto sotto il minuto non serve.
+const REFRESH_SECONDS = 60
 const MAPS_RELOAD_MS = 60 * 60_000 // ricarica delle mappe (modifiche dall'admin)
+const REQUEST_TIMEOUT_MS = 20_000 // una richiesta che non risponde entro questo tempo conta come fallita
+const STALE_AFTER_FAILURES = 3 // dopo tanti fallimenti di fila compare un avviso discreto
 const UPCOMING_MINUTES = 60 // prenotazioni "in arrivo": iniziano entro quest'intervallo (in giallo)
 const MIN_SCALE = 0.55 // riduzione massima del testo di una tabella troppo piena
 
@@ -48,46 +52,69 @@ document.documentElement.setAttribute('data-bs-theme', 'light')
 onBeforeUnmount(() => prevTheme && document.documentElement.setAttribute('data-bs-theme', prevTheme))
 
 // --- Dati -----------------------------------------------------------------------------
+// Ogni richiesta parte solo dopo che la precedente è terminata (setTimeout a catena, nessuna
+// sovrapposizione). Se fallisce si tengono i dati che ci sono e si riprova al giro successivo.
+const refreshMs = Math.max(10, Number(route.query.refresh) || REFRESH_SECONDS) * 1000
+const failures = ref(0)
+const lastOk = ref(null) // Date dell'ultimo aggiornamento riuscito
+
 async function loadMaps() {
   try {
-    maps.value = (await api.get('/api/maps')).slice(0, 4)
+    maps.value = (await api.get('/api/maps', { timeout: REQUEST_TIMEOUT_MS })).slice(0, 4)
   } catch (e) {
     if (!maps.value.length) error.value = `Mappe non disponibili (${e.message})`
   }
 }
 async function loadEvents() {
+  const d = date.value
   try {
-    const d = date.value
-    const data = await api.get(`/api/events?date=${d}`)
-    if (d === date.value) {
-      events.value = data.events
-      error.value = ''
-    }
+    const data = await api.get(`/api/events?date=${d}`, { timeout: REQUEST_TIMEOUT_MS })
+    if (d !== date.value) return // nel frattempo è cambiato il giorno
+    events.value = data.events
+    error.value = ''
+    failures.value = 0
+    lastOk.value = new Date()
   } catch (e) {
-    // in caso di errore si tengono i dati precedenti; il messaggio compare solo se non c'è nulla
+    failures.value++
     if (!events.value.length) error.value = `Prenotazioni non disponibili (${e.message})`
   }
 }
 
+let stopped = false
+const timeouts = new Map() // un timeout in attesa per ciascun ciclo
+function every(ms, fn) {
+  const loop = async () => {
+    await fn()
+    if (!stopped) timeouts.set(fn, setTimeout(loop, ms))
+  }
+  loop()
+}
+
 function tick() {
-  if (fixedDate || fixedTime != null) return
+  if (fixedDate || fixedTime != null) return // simulazione: l'ora resta ferma
   const today = todayIso()
   if (today !== date.value) {
-    date.value = today
+    date.value = today // mezzanotte: si passa al giorno nuovo
     events.value = []
     loadEvents()
   }
   minutes.value = realNow()
 }
 
-const timers = [
-  setInterval(tick, TICK_MS),
-  setInterval(loadEvents, EVENTS_RELOAD_MS),
-  setInterval(loadMaps, MAPS_RELOAD_MS),
-]
-onBeforeUnmount(() => timers.forEach(clearInterval))
-loadMaps()
-loadEvents()
+const tickTimer = setInterval(tick, TICK_MS)
+every(refreshMs, loadEvents)
+every(MAPS_RELOAD_MS, loadMaps)
+onBeforeUnmount(() => {
+  stopped = true
+  clearInterval(tickTimer)
+  timeouts.forEach(clearTimeout)
+})
+
+const staleNotice = computed(() =>
+  failures.value >= STALE_AFTER_FAILURES && events.value.length && lastOk.value
+    ? `Dati non aggiornati dalle ${fmtTime(lastOk.value.getHours() * 60 + lastOk.value.getMinutes())}: nuovo tentativo in corso…`
+    : '',
+)
 
 // --- Stato delle aule -------------------------------------------------------------------
 const eventsByRoom = computed(() => {
@@ -253,6 +280,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 <template>
   <div ref="root" class="display">
     <div v-if="error" class="dp-error">{{ error }}</div>
+    <div v-else-if="staleNotice" class="dp-error dp-stale">{{ staleNotice }}</div>
 
     <!-- colonne laterali: le due tabelle si dividono l'altezza in base al contenuto (vedi fitColumns) -->
     <div v-for="side in ['left', 'right']" :key="side" class="dp-col" :class="`dp-${side}`">
