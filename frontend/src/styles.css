@@ -541,3 +541,229 @@ body,
   margin: 0;
   word-break: break-word;
 }
+
+/* --- Display all'ingresso (/display, monitor 16:9, solo tema chiaro) ----------------- */
+.display {
+  --dp-gap: 1.2vh;
+  --dp-accent: var(--bs-primary-bg);
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--dp-gap);
+  padding: var(--dp-gap);
+  font-size: 1.9vh; /* ~20px su 1080p: tutto scala con l'altezza dello schermo */
+  background: #eef1f4;
+  color: #1b1f23;
+}
+
+.dp-error {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 1;
+  padding: 0.4em 1em;
+  background: #e12d32;
+  color: #fff;
+  text-align: center;
+}
+
+.dp-left { grid-column: 1; }
+.dp-right { grid-column: 3; }
+.dp-row-1 { grid-row: 1; }
+.dp-row-2 { grid-row: 2; }
+
+.dp-panel {
+  --dp-scale: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #fff;
+  border-radius: 0.6em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.dp-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.55em 0.9em;
+  background: #1b1f23;
+  color: #fff;
+}
+
+.dp-index {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  background: var(--dp-accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9em;
+}
+
+.dp-floor {
+  font-size: 1.25em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dp-counts {
+  margin-left: auto;
+  font-size: 0.85em;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.dp-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  font-size: calc(1em * var(--dp-scale));
+}
+
+.dp-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dp-table td {
+  padding: 0.45em 0.6em;
+  vertical-align: top;
+  border-bottom: 1px solid #e3e6ea;
+}
+
+.dp-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.dp-room {
+  width: 28%;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.dp-room > span:last-child {
+  display: block;
+  padding-left: 1.3em;
+  margin-top: -1.1em;
+}
+
+.dp-swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-top: 0.12em;
+  border-radius: 0.2em;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.dp-event {
+  line-height: 1.2;
+}
+
+.dp-name {
+  font-weight: 500;
+}
+
+.dp-teachers {
+  margin-top: 0.15em;
+  font-size: 0.85em;
+  color: #59616b;
+}
+
+.dp-time {
+  width: 4.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.dp-time > div:last-child {
+  color: #59616b;
+}
+
+.dp-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: #59616b;
+  font-size: 1.1em;
+}
+
+.dp-center {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: var(--dp-gap);
+}
+
+.dp-clock {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.6em;
+}
+
+.dp-time-now {
+  font-size: 2.2em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-date {
+  font-size: 1.1em;
+  color: #59616b;
+}
+
+.dp-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: var(--dp-gap);
+}
+
+.dp-thumb {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0.5em;
+  background: #fff;
+  border-radius: 0.6em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.dp-thumb figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 700;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.dp-thumb .floor-map-canvas > svg {
+  min-height: 0;
+}
+
+.display .floor-map .map-outline :is(rect, polygon, path, circle, ellipse, polyline, line) {
+  stroke-width: 2.5px;
+}
+
+.display .floor-map .room-layer :is(rect, polygon, path, circle, ellipse, polyline, line) {
+  stroke-width: 1px;
+}

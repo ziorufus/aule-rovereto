@@ -88,6 +88,16 @@ Variabili facoltative (`frontend/.env`):
 - `VITE_SITE_TITLE`: titolo in alto a sinistra;
 - `BACKEND_DEV_URL`: solo per `npm run dev`, è il target del proxy.
 
+## Display all'ingresso
+
+`/display` è una pagina pensata per un monitor 16:9, solo in tema chiaro e senza intestazioni.
+- Al centro ci sono le miniature delle prime 4 mappe in una griglia 2×2, nell'ordine dell'admin.
+- Ai lati ci sono le aule occupate di ciascun piano, ognuna con evento, docenti e orario: a sinistra le mappe 1 e 3, a destra le 2 e 4.
+- La pagina segue sempre l'ora attuale.
+- Le prenotazioni si ricaricano ogni 5 minuti e le mappe ogni ora.
+- Se una tabella non ci sta, il testo si riduce automaticamente.
+- Per provarla su un momento preciso: `/display?date=2026-12-02&time=11:00`.
+
 ## Mappe SVG
 
 Un SVG per piano, esportato da Illustrator. I livelli sono i `<g id="…">` figli diretti di `<svg>`:

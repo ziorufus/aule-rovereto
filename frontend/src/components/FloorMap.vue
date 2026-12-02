@@ -13,6 +13,8 @@ const props = defineProps({
   selectedId: { type: String, default: null },
   hoveredId: { type: String, default: null },
   active: { type: Boolean, default: true },
+  // moltiplica la dimensione di base delle etichette (le etichette restano comunque dentro l'aula)
+  labelScale: { type: Number, default: 1 },
 })
 const emit = defineEmits(['select', 'hover'])
 
@@ -164,7 +166,7 @@ function drawLabels() {
   if (!svg) return
   const vb = svg.viewBox.baseVal
   // dimensione di base uniforme per tutta la mappa (in unità del viewBox)
-  const base = Math.max(6, Math.min(vb.width || 800, vb.height || 600) / 30)
+  const base = Math.max(6, Math.min(vb.width || 800, vb.height || 600) / 30) * props.labelScale
   const byId = new Map(props.layers.map((l) => [l.id, l]))
 
   for (const [id, g] of layerEls) {

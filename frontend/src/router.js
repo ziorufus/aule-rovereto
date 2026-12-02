@@ -5,6 +5,7 @@ export default createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', name: 'public', component: PublicView },
+    { path: '/display', name: 'display', component: () => import('./views/DisplayView.vue') },
     { path: '/admin', name: 'admin', component: () => import('./views/AdminView.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
