@@ -135,7 +135,7 @@ const floors = computed(() =>
         mapped: !!l.room_code,
         roomCode: l.room_code,
         label: l.label || shortRoomName(l.room?.name) || l.room_code || l.layer_id,
-        displayLabel: l.display_label || null, // nome breve, solo per le miniature
+        displayLabel: l.display_label || null, // nome breve, per miniature e tabelle
         status: roomStatus(evs, minutes.value, { unusable: l.unusable }),
         upcoming: evs.filter((e) => {
           const d = toMinutes(e.start) - minutes.value
@@ -151,7 +151,7 @@ const floors = computed(() =>
         const e = r.status.event
         return {
           id: r.id,
-          label: r.label,
+          label: r.displayLabel || r.label, // in tabella il nome breve, come nelle miniature
           color: e.color,
           name: e.name,
           teachers: e.teachers,
@@ -168,7 +168,7 @@ const floors = computed(() =>
       .flatMap((r) =>
         r.upcoming.map((e) => ({
           id: `${r.id}-${e.start}`,
-          label: r.label,
+          label: r.displayLabel || r.label,
           color: e.color,
           name: e.name,
           teachers: e.teachers,

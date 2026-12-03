@@ -64,7 +64,9 @@ dist = Path(settings.frontend_dist)
 if (dist / "index.html").is_file():
     dist_root = dist.resolve()
 
-    @app.get("/{path:path}", include_in_schema=False)
+    # HEAD serve ai client che verificano l'URL prima di caricarlo (es. Anthias):
+    # con il solo GET ricevono 405 e scartano la pagina.
+    @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     def spa(path: str):
         if path.startswith("api/") or path == "api":
             raise HTTPException(404)

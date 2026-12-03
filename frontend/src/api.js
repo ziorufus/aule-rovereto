@@ -7,7 +7,14 @@ export class ApiError extends Error {
 
 async function request(method, url, body, { timeout } = {}) {
   const opts = { method, credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } }
-  if (timeout) opts.signal = AbortSignal.timeout(timeout)
+  // AbortSignal.timeout() non esiste sui browser più vecchi (es. Chromium di Anthias):
+  // si usa AbortController + setTimeout, supportato ovunque.
+  // Come AbortSignal.timeout(), il timer copre anche la lettura del corpo della risposta.
+  if (timeout && typeof AbortController !== 'undefined') {
+    const controller = new AbortController()
+    setTimeout(() => controller.abort(), timeout)
+    opts.signal = controller.signal
+  }
   if (body instanceof FormData) opts.body = body
   else if (body !== undefined) {
     opts.body = JSON.stringify(body)
