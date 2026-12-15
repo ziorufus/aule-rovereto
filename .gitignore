@@ -15,3 +15,9 @@ frontend/.env
 frontend/.env.local
 
 .DS_Store
+
+db/
+
+# Docker
+/.env
+/data/

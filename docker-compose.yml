@@ -1,0 +1,20 @@
+services:
+  aule:
+    build:
+      context: .
+      args:
+        VITE_SITE_TITLE: ${VITE_SITE_TITLE:-Aule del Dipartimento}
+    restart: unless-stopped
+    # Stesso utente proprietario della cartella del database sull'host
+    user: "${UID:-1000}:${GID:-1000}"
+    # Configurazione dell'applicazione (Google, SECRET_KEY, ADMIN_EMAIL, FRONTEND_URL, …)
+    env_file: ./backend/.env
+    environment:
+      # Hanno la precedenza su backend/.env: il database sta sempre nel volume /data
+      DATABASE_URL: sqlite:////data/aule.db
+      LOCK_FILE: /data/sync.lock
+      FRONTEND_DIST: /app/frontend/dist
+    ports:
+      - "${PORT:-8095}:8000"
+    volumes:
+      - ${DB_PATH:?Imposta DB_PATH in .env}:/data

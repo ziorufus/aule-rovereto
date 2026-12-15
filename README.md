@@ -138,3 +138,12 @@ cd ../backend && .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --pro
 ```
 
 Davanti va un reverse proxy HTTPS (nginx, Caddy, …) che inoltra tutto a uvicorn. In alternativa nginx serve `frontend/dist` e inoltra solo `/api` a uvicorn: anche così resta tutto sullo stesso dominio.
+
+### Docker
+
+```bash
+cp .env.example .env   # DB_PATH, PORT, UID/GID, VITE_SITE_TITLE
+docker compose up -d --build
+```
+
+La configurazione dell'app viene letta da `backend/.env`; `DATABASE_URL` e `LOCK_FILE` sono forzati sulla cartella `DB_PATH` montata in `/data`.
