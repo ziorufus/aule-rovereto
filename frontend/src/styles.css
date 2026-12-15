@@ -144,6 +144,12 @@ body,
   .is-hidden-mobile {
     display: none !important;
   }
+  /* su schermi piccoli l'header occupa troppo: la pagina scorre invece di schiacciare la mappa
+     (che altrimenti, per via della sua altezza minima, finirebbe sopra legenda e footer) */
+  .public-page {
+    height: auto;
+    min-height: 100%;
+  }
   .app-header {
     padding-bottom: 0.5rem;
   }
