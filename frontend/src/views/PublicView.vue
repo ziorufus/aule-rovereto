@@ -50,6 +50,27 @@ const onDesktopChange = (e) => (isDesktop.value = e.matches)
 desktopQuery.addEventListener('change', onDesktopChange)
 onBeforeUnmount(() => desktopQuery.removeEventListener('change', onDesktopChange))
 
+// Marca con .line-start i figli che aprono una riga, così il separatore "·" non compare a capo
+function markLineStarts(el) {
+  let prevTop = null
+  for (const child of el.children) {
+    const top = child.offsetTop
+    child.classList.toggle('line-start', prevTop === null || top > prevTop)
+    prevTop = top
+  }
+}
+const vLineStarts = {
+  mounted(el) {
+    el._lineObserver = new ResizeObserver(() => markLineStarts(el))
+    el._lineObserver.observe(el)
+    for (const child of el.children) el._lineObserver.observe(child)
+  },
+  updated: markLineStarts,
+  unmounted(el) {
+    el._lineObserver.disconnect()
+  },
+}
+
 // Modalità "Adesso": data e ora seguono il tempo finché l'utente non cambia slider o giorno.
 // È attiva anche all'apertura senza data/ora nell'URL.
 const live = ref(!q.date && !q.time)
@@ -303,12 +324,12 @@ function selectMap(id) {
         </div>
       </section>
     </main>
-
-    <footer class="app-footer small fg-secondary">
+    <footer v-line-starts class="app-footer small fg-secondary">
       <span>Dati orari: <a href="https://easyacademy.unitn.it/" target="_blank" rel="noopener">EasyAcademy UniTrento</a></span>
       <span>Ultimo aggiornamento: {{ day.last_sync ? formatDateTime(day.last_sync) : '—' }}</span>
       <span>Mappe schematiche ricavate dalle piante degli edifici</span>
-      <span>Basato sull'idea: <a href="https://povo.unitintrento.it/" target="_blank" rel="noopener">UNITiN</a></span>
+      <span>Pagina non ufficiale, realizzata da <a href="https://webapps.unitn.it/du/it/Persona/PER0206285">Alessio Palmero Aprosio</a>
+        su idea <a href="https://povo.unitintrento.it/" target="_blank" rel="noopener">UNITiN</a></span>
     </footer>
 
     <RoomDialog :room="selectedRoom" :date="date" :minutes="minutes" @close="selectedId = null" />
